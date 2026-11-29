@@ -44,13 +44,10 @@
                 </td>
                 <td data-th="{{ trans('messages.in_english') }}">{{ $concept_category->name_en }}</td>
                 <td data-th="{{ trans('navigation.concepts') }}">
-        @if ($concept_category->concepts_count)
-                    <a href="{{ LaravelLocalization::localizeURL('/dict/concept') }}?search_category={{ rawurlencode((string) $concept_category->id) }}">
-        @endif
-                        {{ $concept_category->concepts_count }}
-        @if ($concept_category->concepts_count)
-                    </a>
-        @endif
+                    @if ($row['has_children'])
+                        {{ $concept_category->concepts_count }} /
+                    @endif
+                    <a href="{{ LaravelLocalization::localizeURL('/dict/concept') }}?search_category={{ rawurlencode((string) $concept_category->id) }}">{{ $row['branch_concepts_count'] }}</a>
                 </td>
         @if (User::checkAccess('dict.edit'))
                 <td data-th="{{ trans('messages.actions') }}">

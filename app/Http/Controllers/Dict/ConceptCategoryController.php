@@ -46,6 +46,8 @@ class ConceptCategoryController extends Controller
             }
         }
 
+        $category_rows = ConceptCategory::addBranchConceptCounts($category_rows);
+
         return view('dict.concept_category.index', compact('category_rows'));
     }
 

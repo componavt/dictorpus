@@ -321,10 +321,11 @@ class Concept extends Model implements HasMediaConversions
 
     public static function searchByCategory($recs, $category_id)
     {
-        if (!$category_id) {
+        if ($category_id === null || $category_id === '') {
             return $recs;
         }
-        return $recs->where('concept_category_id', $category_id);
+
+        return $recs->whereIn('concept_category_id', ConceptCategory::getBranchIds($category_id));
     }
 
     public static function searchByText($recs, $text)

@@ -52,4 +52,19 @@ class ConceptCategoryTreeTest extends \PHPUnit_Framework_TestCase
 
         $this->assertSame('2', ConceptCategory::firstFreeNumericId($categories));
     }
+
+    public function testBranchConceptCountsIncludeGrandchildren()
+    {
+        $categories = [
+            (object) ['id' => 'A', 'parent_id' => null, 'concepts_count' => 3],
+            (object) ['id' => 'B', 'parent_id' => 'A', 'concepts_count' => 0],
+            (object) ['id' => 'C', 'parent_id' => 'B', 'concepts_count' => 9],
+            (object) ['id' => 'D', 'parent_id' => null, 'concepts_count' => 4],
+        ];
+
+        $rows = ConceptCategory::addBranchConceptCounts(ConceptCategory::getTreeRows($categories));
+
+        $this->assertSame([12, 9, 9, 4], array_column($rows, 'branch_concepts_count'));
+        $this->assertSame([true, true, false, false], array_column($rows, 'has_children'));
+    }
 }

@@ -144,4 +144,22 @@ class ConceptCategory extends Model
 
         return null;
     }
+
+    public static function addBranchConceptCounts(array $rows)
+    {
+        $totals = [];
+        for ($i = count($rows) - 1; $i >= 0; --$i) {
+            $category = $rows[$i]['category'];
+            $key = ':' . $category->id;
+            $rows[$i]['has_children'] = isset($totals[$key]);
+            $rows[$i]['branch_concepts_count'] = (int) $category->concepts_count + ($totals[$key] ?? 0);
+
+            if ($category->parent_id !== null) {
+                $parentKey = ':' . $category->parent_id;
+                $totals[$parentKey] = ($totals[$parentKey] ?? 0) + $rows[$i]['branch_concepts_count'];
+            }
+        }
+
+        return $rows;
+    }
 }
