@@ -10,7 +10,7 @@ class ConceptCategory extends Model
     public $incrementing = false;
     protected $keyType = 'string';
     protected $fillable = ['id', 'name_en', 'name_ru', 'parent_id', 'sequence_number'];
-    
+
     use \Venturecraft\Revisionable\RevisionableTrait;
 
     protected $revisionEnabled = true;
@@ -24,15 +24,15 @@ class ConceptCategory extends Model
     }
 
     use \App\Traits\Methods\getNameAttribute;
-    
+
     // Has Many Relations
     use \App\Traits\Relations\HasMany\Concepts;
-    
-    public function getSectionAttribute() : String
+
+    public function getSectionAttribute(): String
     {
-        return trans("dict.concept_section_".substr($this->id, 0,1));
-    }    
-    
+        return trans("dict.concept_section_" . substr($this->id, 0, 1));
+    }
+
     public function parent()
     {
         return $this->belongsTo(self::class, 'parent_id');
@@ -47,14 +47,14 @@ class ConceptCategory extends Model
     {
         $children = [];
         foreach ($categories as $category) {
-            $children[$category->parent_id === null ? '' : ':'.$category->parent_id][] = $category;
+            $children[$category->parent_id === null ? '' : ':' . $category->parent_id][] = $category;
         }
 
         $rows = [];
         $walk = function ($key, $depth) use (&$walk, &$rows, $children) {
             foreach ($children[$key] ?? [] as $category) {
                 $rows[] = ['category' => $category, 'depth' => $depth];
-                $walk(':'.$category->id, $depth + 1);
+                $walk(':' . $category->id, $depth + 1);
             }
         };
         $walk('', 0);
@@ -65,9 +65,10 @@ class ConceptCategory extends Model
     public static function getList()
     {
         $list = [];
-        foreach (self::getTreeRows(self::orderBy('sequence_number')->orderBy('id')->get()) as $row) {            $category = $row['category'];
-            $prefix = $row['depth'] ? str_repeat('—', $row['depth']).' ' : '';
-            $list[$category->id] = $prefix.$category->name;
+        foreach (self::getTreeRows(self::orderBy('sequence_number')->orderBy('id')->get()) as $row) {
+            $category = $row['category'];
+            $prefix = $row['depth'] ? str_repeat('—', $row['depth']) . ' ' : '';
+            $list[$category->id] = $prefix . $category->name;
         }
 
         return $list;
@@ -88,8 +89,8 @@ class ConceptCategory extends Model
                 $skipDepth = $depth;
                 continue;
             }
-            $list[$category->id] = ($depth ? str_repeat('—', $depth).' ' : '')
-                .$category->name;
+            $list[$category->id] = ($depth ? str_repeat('—', $depth) . ' ' : '')
+                . $category->name;
         }
 
         return $list;
@@ -111,21 +112,36 @@ class ConceptCategory extends Model
         $children = [];
         foreach ($categories as $category) {
             if ($category->parent_id !== null) {
-                $children[':'.$category->parent_id][] = (string) $category->id;
+                $children[':' . $category->parent_id][] = (string) $category->id;
             }
         }
 
         $ids = [(string) $id];
-        $seen = [':'.$id => true];
+        $seen = [':' . $id => true];
         for ($i = 0; $i < count($ids); ++$i) {
-            foreach ($children[':'.$ids[$i]] ?? [] as $childId) {
-                if (!isset($seen[':'.$childId])) {
-                    $seen[':'.$childId] = true;
+            foreach ($children[':' . $ids[$i]] ?? [] as $childId) {
+                if (!isset($seen[':' . $childId])) {
+                    $seen[':' . $childId] = true;
                     $ids[] = $childId;
                 }
             }
         }
 
         return $ids;
+    }
+
+    public static function firstFreeNumericId($categories)
+    {
+        $used = [];
+        foreach ($categories as $category) {
+            $used[':' . $category->id] = true;
+        }
+        for ($id = 1; $id <= 9999; ++$id) {
+            if (!isset($used[':' . $id])) {
+                return (string) $id;
+            }
+        }
+
+        return null;
     }
 }

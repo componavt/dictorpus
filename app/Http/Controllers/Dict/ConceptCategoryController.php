@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Dict;
 
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 
 use App\Http\Controllers\Controller;
@@ -33,31 +34,83 @@ class ConceptCategoryController extends Controller
         return view('dict.concept_category.index', compact('category_rows'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        return view('dict.concept_category.create');
+        $parent_values = ConceptCategory::getParentList(null);
+
+        return view('dict.concept_category.create', compact('parent_values'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        $this->validate($request, [
-            'id' => 'required|max:4',
-            'name_en'  => 'max:75',
-            'name_ru'  => 'required|max:75',
-        ]);
+        $sequence = $request->input('sequence_number');
+        $rules = [
+            'name_en' => 'max:75',
+            'name_ru' => 'required|max:75',
+            'parent_id' => 'string|max:4',
+        ];
+        if ($sequence !== null && $sequence !== '') {
+            $rules['sequence_number'] = 'integer|between:0,65535';
+        }
+        $this->validate($request, $rules);
 
-        $concept_category = ConceptCategory::create($request->all());
+        for ($attempt = 1;; ++$attempt) {
+            try {
+                $errors = DB::transaction(function () use ($request, $sequence) {
+                    $categories = ConceptCategory::orderBy('id')->lockForUpdate()->get(['id']);
+                    $id = ConceptCategory::firstFreeNumericId($categories);
+                    if ($id === null) {
+                        return ['id' => 'Закончились свободные номера для новых категорий.'];
+                    }
+
+                    $parentId = $request->input('parent_id');
+                    if ($parentId !== null && $parentId !== '') {
+                        $parent = ConceptCategory::find($parentId);
+                        if (!$parent) {
+                            return ['parent_id' => 'Выбранная родительская категория не существует.'];
+                        }
+                        $parentId = $parent->id;
+                    } else {
+                        $parentId = null;
+                    }
+
+                    $number = $sequence;
+                    if ($number === null || $number === '') {
+                        $siblings = $parentId === null
+                            ? ConceptCategory::whereNull('parent_id')
+                            : ConceptCategory::where('parent_id', $parentId);
+                        $number = (int) $siblings->max('sequence_number') + 1;
+                        if ($number > 65535) {
+                            return ['sequence_number' => 'Достигнут предел. Укажи порядковый номер вручную.'];
+                        }
+                    }
+
+                    ConceptCategory::create([
+                        'id' => $id,
+                        'name_en' => (string) $request->input('name_en'),
+                        'name_ru' => $request->input('name_ru'),
+                        'parent_id' => $parentId,
+                        'sequence_number' => (int) $number,
+                    ]);
+
+                    return [];
+                });
+                break;
+            } catch (QueryException $e) {
+                $info = $e->errorInfo ?? [];
+                $duplicateId = (int) ($info[1] ?? 0) === 1062
+                    && preg_match('/\bPRIMARY\b/i', $info[2] ?? '')
+                    && stripos($e->getSql(), 'insert into `concept_categories`') === 0;
+
+                if (!$duplicateId || $attempt >= 3) {
+                    throw $e;
+                }
+            }
+        }
+
+        if ($errors) {
+            return Redirect::back()->withInput()->withErrors($errors);
+        }
 
         return Redirect::to('/dict/concept_category/')
             ->withSuccess(trans('messages.created_success'));
@@ -104,9 +157,9 @@ class ConceptCategoryController extends Controller
                 }
             }
 
-            $seen = [':'.$category->id => true];
+            $seen = [':' . $category->id => true];
             for ($node = $parent; $node; $node = $node->parent) {
-                $key = ':'.$node->id;
+                $key = ':' . $node->id;
                 if (isset($seen[$key])) {
                     return false;
                 }
@@ -132,46 +185,41 @@ class ConceptCategoryController extends Controller
         return Redirect::to('/dict/concept_category/')
             ->withSuccess(trans('messages.updated_success'));
     }
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function destroy($id)
     {
-        $error = false;
-        $status_code = 200;
-        $result = [];
-        if ($id != "") {
-            try {
-                $concept_category = ConceptCategory::whereId($id)->first();
-                if ($concept_category) {
-                    $concept_category_name = $concept_category->name;
-                    $concept_category->delete();
-                    $result['message'] = trans('dict.category_removed', ['name' => $concept_category_name]);
-                } else {
-                    $error = true;
-                    $result['error_message'] = trans('messages.record_not_exists');
-                }
-            } catch (\Exception $ex) {
-                $error = true;
-                $status_code = $ex->getCode();
-                $result['error_code'] = $ex->getCode();
-                $result['error_message'] = $ex->getMessage();
+        $url = '/dict/concept_category/';
+
+        $result = DB::transaction(function () use ($id) {
+            $category = ConceptCategory::where('id', $id)->lockForUpdate()->first();
+            if (!$category) {
+                return ['error' => trans('messages.record_not_exists')];
             }
-        } else {
-            $error = true;
-            $status_code = 400;
-            $result['message'] = 'Request data is empty';
+
+            $references = [];
+            if ($category->children()->exists()) {
+                $references[] = 'дочерние категории';
+            }
+            if (DB::table('concepts')->where('concept_category_id', $category->id)->exists()) {
+                $references[] = 'понятия';
+            }
+            if (DB::table('collocations')->where('concept_category_id', $category->id)->exists()) {
+                $references[] = 'сочетаемости';
+            }
+            if ($references) {
+                return ['error' => 'Нельзя удалить категорию. На неё ссылаются: ' . implode(', ', $references) . '.'];
+            }
+
+            $name = $category->name;
+            $category->delete();
+
+            return ['success' => trans('dict.category_removed', ['name' => $name])];
+        });
+
+        if (isset($result['error'])) {
+            return Redirect::to($url)->withErrors($result['error']);
         }
 
-        if ($error) {
-            return Redirect::to('/dict/concept_category/')
-                ->withErrors($result['error_message']);
-        } else {
-            return Redirect::to('/dict/concept_category/')
-                ->withSuccess($result['message']);
-        }
+        return Redirect::to($url)->withSuccess($result['success']);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace Tests\Models\Dict;
 
 use App\Models\Dict\ConceptCategory;
@@ -20,7 +21,7 @@ class ConceptCategoryTreeTest extends \PHPUnit_Framework_TestCase
 
         $this->assertSame([['A1', 0], ['12', 1], ['0012', 2], ['B1', 0]], $actual);
     }
-    
+
     public function testBranchIncludesSelectedCategoryAndAllDescendantsOnly()
     {
         $categories = [
@@ -33,5 +34,22 @@ class ConceptCategoryTreeTest extends \PHPUnit_Framework_TestCase
         $this->assertSame(['A1', '12', '0012'], ConceptCategory::collectBranchIds('A1', $categories));
         $this->assertSame(['12', '0012'], ConceptCategory::collectBranchIds('12', $categories));
         $this->assertSame(['0012'], ConceptCategory::collectBranchIds('0012', $categories));
+    }
+
+    public function testFirstFreeNumericIdStartsAtOne()
+    {
+        $this->assertSame('1', ConceptCategory::firstFreeNumericId([]));
+    }
+
+    public function testFirstFreeNumericIdSkipsOccupiedCodesWithoutCastingLegacyIds()
+    {
+        $categories = [
+            (object) ['id' => 'A1'],
+            (object) ['id' => '1'],
+            (object) ['id' => '3'],
+            (object) ['id' => '02'],
+        ];
+
+        $this->assertSame('2', ConceptCategory::firstFreeNumericId($categories));
     }
 }
