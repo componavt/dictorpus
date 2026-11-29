@@ -46,7 +46,7 @@
                 {!! Form::close() !!}
             @endif
         
-
         <img class="img-loading" id="img-loading_wordforms" src="{{ asset('images/loading.gif') }}">
         <div id="wordforms">
+            @include('dict.lemma_wordform._wordform_table', ['lemma' => $lemma, 'search_w' => $url_args['search_w'] ?? ''])
         </div>

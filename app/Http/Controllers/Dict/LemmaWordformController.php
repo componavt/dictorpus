@@ -317,8 +317,7 @@ class LemmaWordformController extends Controller
 
         $lemma->wordforms()->wherePivot('dialect_id', $dialect_id)->detach();
 
-        $lemma->wordform_total = LemmaWordform::whereLemmaId($lemma->id)->count();
-        $lemma->save();
+        $lemma->updateWordformTotal();
 
         return view('dict.lemma_wordform._wordform_table', compact('lemma'));
     }

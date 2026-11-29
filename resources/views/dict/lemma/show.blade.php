@@ -65,7 +65,6 @@
 
 @section('jqueryFunc')
     toggleSpecial();
-    loadWordforms({{$lemma->id}}, 'load?search_w={{$url_args['search_w']}}');
     @foreach ($lemma->meanings as $meaning)
         loadPhoto('meaning', {{ $meaning->id }}, '/dict/meaning/{{ $meaning->id }}/photo');
     @endforeach

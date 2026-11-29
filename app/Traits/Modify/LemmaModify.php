@@ -62,6 +62,7 @@ trait LemmaModify
 
         $this->storeWordformsFromSet($gramset_wordforms, $dialect_id);
         $this->createDictionaryWordforms($wordforms, isset($features['number']) ? $features['number'] : NULL, $dialect_id);
+        $this->updateWordformTotal();
         if ($updateTextWordformLinks) {
             $this->updateTextWordformLinks();
         }
@@ -415,6 +416,7 @@ trait LemmaModify
         foreach ($dialects as $dialect_id) {
             $this->addWordformGramsetDialect($wordform, $gramset_id, $dialect_id,  $affix);
         }
+        $this->updateWordformTotal();
         $wordform->updateMeaningTextLinks($this);
     }
 
@@ -887,8 +889,24 @@ trait LemmaModify
 
     public function updateWordformTotal()
     {
-        $this->wordform_total = LemmaWordform::whereLemmaId($this->id)->count();
-        $this->save();
+        $db = DB::connection($this->getConnectionName());
+
+        $total = $db->table('lemma_wordform')
+            ->where('lemma_id', $this->id)
+            ->count();
+
+        $db->table('lemmas')
+            ->where('id', $this->id)
+            ->where(function ($query) use ($total) {
+                $query->whereNull('wordform_total')
+                    ->orWhere('wordform_total', '<>', $total);
+            })
+            ->update(['wordform_total' => $total]);
+
+        $this->wordform_total = $total;
+        $this->syncOriginalAttribute('wordform_total');
+
+        return $total;
     }
 
     public function createInitialWordforms()

@@ -100,7 +100,9 @@ class LemmaController extends Controller
         $dialect_values = Dialect::getList($url_args['search_lang']);
         $concept_category_values = [NULL => ''] + ConceptCategory::getList();
         $concept_values = [NULL => ''] + Concept::getList(
-            $url_args['search_concept_category'], $url_args['search_pos'], true
+            $url_args['search_concept_category'],
+            $url_args['search_pos'],
+            true
         );
         $not_changeable_pos_list = PartOfSpeech::notChangeablePOSIdList();
 
@@ -1174,7 +1176,6 @@ class LemmaController extends Controller
     public function getWordformTotal($id)
     {
         $lemma = Lemma::findOrFail((int)$id);
-        $lemma->updateWordformTotal();
         return "(" . $lemma->wordform_total . ")";
     }
 
