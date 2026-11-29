@@ -24,6 +24,8 @@ Route::group(
         //        Route::get('concept/{id}/photo_view', 'Dict\ConceptController@photoView');
         Route::get('concept/sosd/', 'Dict\ConceptController@SOSD');
 
+        Route::post('concept_category/{id}/move', ['as' => 'concept_category.move', 'uses' => 'Dict\ConceptCategoryController@move']);
+
         Route::get('dialect/list', 'Dict\DialectController@dialectList');
         Route::get('dialect/{id}/text_count', 'Dict\DialectController@textCount');
         Route::get('dialect/{id}/wordform_count', 'Dict\DialectController@wordformCount');

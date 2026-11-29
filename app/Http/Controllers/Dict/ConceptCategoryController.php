@@ -20,7 +20,10 @@ class ConceptCategoryController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('auth:ref.edit,/dict/concept_category', ['only' => ['create', 'store', 'edit', 'update', 'destroy']]);
+        $this->middleware(
+            'auth:ref.edit,/dict/concept_category',
+            ['only' => ['create', 'destroy', 'edit', 'move', 'store', 'update']]
+        );
     }
 
     public function index(Request $request)
@@ -30,6 +33,18 @@ class ConceptCategoryController extends Controller
                 ->selectRaw('(SELECT COUNT(*) FROM concepts WHERE concepts.concept_category_id = concept_categories.id) AS concepts_count')
                 ->orderBy('sequence_number')->orderBy('id')->get()
         );
+
+        $siblings = [];
+        foreach ($category_rows as $i => $row) {
+            $siblings[':' . $row['category']->parent_id][] = $i;
+        }
+        foreach ($siblings as $indexes) {
+            $last = count($indexes) - 1;
+            foreach ($indexes as $position => $i) {
+                $category_rows[$i]['can_move_up'] = $position > 0;
+                $category_rows[$i]['can_move_down'] = $position < $last;
+            }
+        }
 
         return view('dict.concept_category.index', compact('category_rows'));
     }
@@ -221,5 +236,41 @@ class ConceptCategoryController extends Controller
         }
 
         return Redirect::to($url)->withSuccess($result['success']);
+    }
+
+    public function move(Request $request, $id)
+    {
+        $this->validate($request, ['direction' => 'required|in:up,down']);
+        $offset = $request->input('direction') === 'up' ? -1 : 1;
+
+        DB::transaction(function () use ($id, $offset) {
+            $categories = ConceptCategory::orderBy('id')->lockForUpdate()->get(['id']);
+            $category = ConceptCategory::findOrFail($id);
+            $query = ConceptCategory::whereIn('id', $categories->pluck('id')->all());
+            if ($category->parent_id === null) {
+                $query->whereNull('parent_id');
+            } else {
+                $query->where('parent_id', $category->parent_id);
+            }
+            $siblings = $query->orderBy('sequence_number')->orderBy('id')->get()->all();
+            $position = array_search($category->id, array_map(function ($sibling) {
+                return $sibling->id;
+            }, $siblings), true);
+
+            if ($position === false || !isset($siblings[$position + $offset])) {
+                return;
+            }
+
+            $target = $position + $offset;
+            [$siblings[$position], $siblings[$target]] = [$siblings[$target], $siblings[$position]];
+            foreach ($siblings as $i => $sibling) {
+                if ((int) $sibling->sequence_number !== $i + 1) {
+                    $sibling->sequence_number = $i + 1;
+                    $sibling->save();
+                }
+            }
+        });
+
+        return Redirect::to('/dict/concept_category/');
     }
 }

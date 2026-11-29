@@ -27,7 +27,7 @@
                 <th>{{ trans('messages.in_english') }}</th>
                 <th>{{ trans('navigation.concepts') }}</th>
                 @if (User::checkAccess('dict.edit'))
-                <th>{{ trans('messages.actions') }}</th>
+                <th style="min-width: 160px;">{{ trans('messages.actions') }}</th>
                 @endif
             </tr>
         </thead>
@@ -54,6 +54,17 @@
                 </td>
         @if (User::checkAccess('dict.edit'))
                 <td data-th="{{ trans('messages.actions') }}">
+        @foreach (['up' => ['fa-arrow-up', 'Выше'], 'down' => ['fa-arrow-down', 'Ниже']] as $direction => $arrow)
+            {!! Form::open(['route' => ['concept_category.move', $concept_category->id],
+                            'method' => 'POST', 'style' => 'display:inline']) !!}
+            {!! Form::hidden('direction', $direction) !!}
+            <button type="submit" class="btn btn-success btn-xs btn-detail btn-small"
+                    title="{{ $arrow[1] }}" aria-label="{{ $arrow[1] }}"
+                    {{ $row['can_move_'.$direction] ? '' : 'disabled' }}>
+                <i class="fa {{ $arrow[0] }} fa-lg" aria-hidden="true"></i>
+            </button>
+            {!! Form::close() !!}
+        @endforeach
                     @include('widgets.form.button._edit', [
                         'is_button'=>true, 
                         'without_text' => true, 
