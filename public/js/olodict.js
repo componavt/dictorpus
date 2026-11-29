@@ -98,10 +98,6 @@ function dataForAlpha() {
 }
 
 function searchLemmas(locale) {
-/*    $(".letter-active").removeClass('letter-active');
-    $(".gram-active").removeClass('gram-active');
-    $(".lemma-active").removeClass('lemma-active');*/
-    
     var data = dataForSearch();
     data['by_alpha'] = false;
     
@@ -110,13 +106,10 @@ function searchLemmas(locale) {
         data: data,
         type: 'GET',
         success: function(lemma_list){       
-/*console.log('qid: ' +qid);    */
             $("#lemma-list").html(lemma_list);
         },
         error: function (jqXHR, textStatus, errorThrown) {
-            var text = 'Ajax Request Error: ' + 'XMLHTTPRequestObject status: ('+jqXHR.status + ', ' + jqXHR.statusText+'), ' + 
-               	       'text status: ('+textStatus+'), error thrown: ('+errorThrown+'), route: ' + route + test_url;
-            alert(text);
+            alert('Error');
         }
     }); 
 }

@@ -22,6 +22,7 @@
             ['name' => 'search_concept_category',
              'values' => $concept_category_values,
              'value' =>$url_args['search_concept_category'],
+             'is_multiple' => false,
              'event' => "onChange = searchLemmas('$locale')",
              'class'=>'select-topic form-control']) 
 

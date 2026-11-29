@@ -16,8 +16,8 @@ class Olodict
 {
     const Dialect = 44;
     
-    public static function conceptCategoryList($with_code=true) {
-        $objs = ConceptCategory::whereIn('id', function ($q1) {
+    public static function conceptCategoryList() {
+        $matched = ConceptCategory::whereIn('id', function ($q1) {
             $q1->select('concept_category_id')->from('concepts')
                ->whereIn('id', function ($q2) {
                   $q2->select('concept_id')->from('concept_meaning')
@@ -26,15 +26,33 @@ class Olodict
                             ->whereIn('lemma_id', Label::checkedOloLemmas());
                      });
                });
-        })->orderBy('id')->get();
+        })->get(['id']);
         
-        $list = array();
-        foreach ($objs as $row) {
-            $list[$row->id] = ($with_code ? $row->id .'. ' : ''). $row->name;
+        $rows = ConceptCategory::getTreeRows(
+            ConceptCategory::orderBy('sequence_number')->orderBy('id')->get()
+        );
+        $visible = [];
+        foreach ($matched as $category) {
+            $visible[$category->id] = true;
         }
-        
-        return $list;         
-        
+
+        foreach (array_reverse($rows) as $row) {
+            $category = $row['category'];
+            if (isset($visible[$category->id]) && $category->parent_id !== null) {
+                $visible[$category->parent_id] = true;
+            }
+        }
+
+        $list = [];
+        foreach ($rows as $row) {
+            $category = $row['category'];
+            if (isset($visible[$category->id])) {
+                $list[$category->id] = ($row['depth'] ? str_repeat('—', $row['depth']).' ' : '')
+                    .$category->name;
+            }
+        }
+
+        return $list;
     }
 
     /** Gets list for dropdown field
@@ -51,8 +69,8 @@ class Olodict
                 });
         })->orderBy('id');
         
-        if ($category_id) {                 
-            $objs = $objs ->where('concept_category_id',$category_id);
+        if ($category_id !== null && $category_id !== '') {
+            $objs->whereIn('concept_category_id', ConceptCategory::getBranchIds($category_id));
         }
         
         if ($pos_id) {                 
@@ -157,26 +175,32 @@ class Olodict
                     });
     }
     
-    public static function searchByConcept($lemmas, $concept_id, $concept_category_id) {
-        if (!$concept_id && !$concept_category_id) {
+    public static function searchByConcept($lemmas, $concept_id, $concept_category_id)
+    {
+        $hasCategory = $concept_category_id !== null && $concept_category_id !== '';
+        if (!$concept_id && !$hasCategory) {
             return $lemmas;
         }
-        return $lemmas->whereIn('id',function($query) use ($concept_id, $concept_category_id){
-                    $query->select('lemma_id')->from('meanings')
-                          ->whereIn('id',function($q1) use ($concept_id, $concept_category_id){
-                              $q1->select('meaning_id')->from('concept_meaning');
-                              if ($concept_id) {
-                                  $q1->whereConceptId($concept_id);
-                              }
-                              if ($concept_category_id) {
-                                  $q1->whereIn('concept_id', function($q2) use ($concept_category_id) {
-                                    $q2->select('id')->from('concepts')
-                                       ->where('concept_category_id', $concept_category_id);
-                                  });
-                              }
+
+        $categoryIds = $hasCategory ? ConceptCategory::getBranchIds($concept_category_id) : null;
+
+        return $lemmas->whereIn('id', function ($query) use ($concept_id, $categoryIds) {
+            $query->select('lemma_id')->from('meanings')
+                ->whereIn('id', function ($q1) use ($concept_id, $categoryIds) {
+                    $q1->select('meaning_id')->from('concept_meaning');
+                    if ($concept_id) {
+                        $q1->whereConceptId($concept_id);
+                    }
+                    if ($categoryIds !== null) {
+                        $q1->whereIn('concept_id', function ($q2) use ($categoryIds) {
+                            $q2->select('id')->from('concepts')
+                                ->whereIn('concept_category_id', $categoryIds);
                         });
-                    });
+                    }
+                });
+        });
     }
+
     public static function gramLinks($first_letter) {
         if (!$first_letter) {
             return collect();

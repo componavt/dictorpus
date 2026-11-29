@@ -45,7 +45,9 @@
             @foreach($concepts as $concept)
             <tr>
                 <td data-th="ID">{{$concept->id}}</td>
-                <td data-th="{{ trans('messages.category') }}">{{$concept->concept_category_id}}</td>
+                <td data-th="{{ trans('messages.category') }}">
+                    {{ $concept->conceptCategory ? $concept->conceptCategory->name : '' }}
+                </td>
                 <td data-th="{{ trans('dict.pos') }}">{{$concept->pos ? $concept->pos->name: ''}}</td>
                 <td data-th="{{ trans('messages.in_russian') }}">
                     <a href="{{ show_route($concept, $args_by_get) }}">{{$concept->text_ru}}</a>

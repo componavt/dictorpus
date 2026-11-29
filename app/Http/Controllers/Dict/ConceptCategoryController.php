@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dict;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 
@@ -21,16 +22,15 @@ class ConceptCategoryController extends Controller
         $this->middleware('auth:ref.edit,/dict/concept_category', ['only' => ['create', 'store', 'edit', 'update', 'destroy']]);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index(Request $request)
     {
-        $concept_categories = ConceptCategory::orderBy('id')->get();
-        //dd($concept_categories);        
-        return view('dict.concept_category.index', compact('concept_categories'));
+        $category_rows = ConceptCategory::getTreeRows(
+            ConceptCategory::select('concept_categories.*')
+                ->selectRaw('(SELECT COUNT(*) FROM concepts WHERE concepts.concept_category_id = concept_categories.id) AS concepts_count')
+                ->orderBy('sequence_number')->orderBy('id')->get()
+        );
+
+        return view('dict.concept_category.index', compact('category_rows'));
     }
 
     /**
@@ -74,45 +74,64 @@ class ConceptCategoryController extends Controller
         return Redirect::to('/dict/concept_category/');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
-        $concept_category = ConceptCategory::find($id);
+        $concept_category = ConceptCategory::findOrFail($id);
+        $parent_values = ConceptCategory::getParentList($concept_category->id);
 
-        return view('dict.concept_category.edit', compact('concept_category'));
+        return view('dict.concept_category.edit', compact('concept_category', 'parent_values'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
         $this->validate($request, [
-            'name_en'  => 'max:75',
-            'name_ru'  => 'required|max:75',
+            'name_en' => 'max:75',
+            'name_ru' => 'required|max:75',
+            'parent_id' => 'string|max:4',
+            'sequence_number' => 'required|integer|between:0,65535',
         ]);
 
-        $data = $request->all();
-        if (empty($data['reverse_concept_category_id'])) {
-            $data['reverse_concept_category_id'] = NULL;
-        }
+        $saved = DB::transaction(function () use ($request, $id) {
+            // Все изменения родителей берут блокировки в одном порядке.
+            ConceptCategory::orderBy('id')->lockForUpdate()->get(['id']);
+            $category = ConceptCategory::findOrFail($id);
+            $parentId = $request->input('parent_id');
+            $parent = null;
+            if ($parentId !== null && $parentId !== '') {
+                $parent = ConceptCategory::find($parentId);
+                if (!$parent) {
+                    return false;
+                }
+            }
 
-        $concept_category = ConceptCategory::whereId($id)->first();
-        $concept_category->fill($data)->save();
+            $seen = [':'.$category->id => true];
+            for ($node = $parent; $node; $node = $node->parent) {
+                $key = ':'.$node->id;
+                if (isset($seen[$key])) {
+                    return false;
+                }
+                $seen[$key] = true;
+            }
+
+            $category->fill([
+                'name_en' => (string) $request->input('name_en'),
+                'name_ru' => $request->input('name_ru'),
+                'parent_id' => $parent ? $parent->id : null,
+                'sequence_number' => (int) $request->input('sequence_number'),
+            ])->save();
+
+            return true;
+        });
+
+        if (!$saved) {
+            return Redirect::back()->withInput()->withErrors([
+                'parent_id' => 'Выбранная категория не может быть родителем.',
+            ]);
+        }
 
         return Redirect::to('/dict/concept_category/')
             ->withSuccess(trans('messages.updated_success'));
     }
-
     /**
      * Remove the specified resource from storage.
      *

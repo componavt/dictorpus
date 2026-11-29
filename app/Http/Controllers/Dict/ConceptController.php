@@ -28,18 +28,12 @@ class ConceptController extends Controller
      */
     public function __construct(Request $request)
     {
-        //dd($request->all());        
-        //var_dump($request->input('limit_num'));
         $this->middleware(
             'auth:ref.edit,/dict/concept/',
             ['only' => ['create', 'store', 'edit', 'update', 'destroy']]
         );
         $this->url_args = Concept::urlArgs($request);
-        //dd($this->url_args);        
-        //var_dump($this->url_args); 
-        //print '<br>';
         $this->args_by_get = search_values_by_URL($this->url_args);
-        //var_dump($this->url_args);        
     }
 
     /**
@@ -49,13 +43,12 @@ class ConceptController extends Controller
      */
     public function index()
     {
-        //dd($this->url_args);        
         $args_by_get = $this->args_by_get;
         $url_args = $this->url_args;
         $concepts = Concept::search($url_args);
 
         $numAll = $concepts->count();
-        $concepts = $concepts->paginate($url_args['limit_num']);
+        $concepts = $concepts->with('conceptCategory')->paginate($url_args['limit_num']);
 
         $category_values = ConceptCategory::getList();
 
@@ -246,10 +239,13 @@ class ConceptController extends Controller
             $q->where('text_en', 'like', $concept_text)
                 ->orWhere('text_ru', 'like', $concept_text);
         });
-        if ($category_id) {
-            $concepts->where('concept_category_id', $category_id);
+        if ($category_id !== null && $category_id !== '') {
+            if ((string) $request->input('include_descendants') === '1') {
+                $concepts->whereIn('concept_category_id', ConceptCategory::getBranchIds($category_id));
+            } else {
+                $concepts->where('concept_category_id', $category_id);
+            }
         }
-
         if ($pos_id && $pos_id != PartOfSpeech::getIDByCode('PHRASE')) {
             $concepts->where('pos_id', $pos_id);
         }

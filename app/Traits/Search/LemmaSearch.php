@@ -6,6 +6,8 @@ use App\Library\Grammatic;
 use App\Library\Grammatic\KarGram;
 use App\Library\Str;
 
+use App\Models\Dict\ConceptCategory;
+
 trait LemmaSearch
 {
     public static function urlArgs($request)
@@ -287,7 +289,7 @@ trait LemmaSearch
 
     public static function searchByConceptCategory($lemmas, $concept_category_id)
     {
-        if (!$concept_category_id) {
+        if ($concept_category_id === null || $concept_category_id === '') {
             return $lemmas;
         }
         return $lemmas->whereIn('id', function ($query) use ($concept_category_id) {
@@ -299,7 +301,7 @@ trait LemmaSearch
                         ->whereIn('concept_id', function ($q2) use ($concept_category_id) {
                             $q2->select('id')
                                 ->from('concepts')
-                                ->where('concept_category_id', $concept_category_id);
+                                ->whereIn('concept_category_id', ConceptCategory::getBranchIds($concept_category_id));
                         });
                 });
         });

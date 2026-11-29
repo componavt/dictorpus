@@ -99,7 +99,9 @@ class LemmaController extends Controller
         $gramset_values = Gramset::getList($url_args['search_pos'], $url_args['search_lang'], true);
         $dialect_values = Dialect::getList($url_args['search_lang']);
         $concept_category_values = [NULL => ''] + ConceptCategory::getList();
-        $concept_values = [NULL => ''] + Concept::getList($url_args['search_concept_category'], $url_args['search_pos']);
+        $concept_values = [NULL => ''] + Concept::getList(
+            $url_args['search_concept_category'], $url_args['search_pos'], true
+        );
         $not_changeable_pos_list = PartOfSpeech::notChangeablePOSIdList();
 
         return view(

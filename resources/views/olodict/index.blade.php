@@ -47,7 +47,7 @@
 
 @section('jqueryFunc')
     toggleSpecial();
-    selectConcept('search_concept_category', 'search_pos', '{{trans('dict.concept')}}', true, '{{$label_id}}');
+    selectConcept('search_concept_category', 'search_pos', '{{ trans('dict.concept') }}', true, '{{ $label_id }}', 1, true);
     $(".select-pos").select2({
         allowClear: false,
         placeholder: '{{trans('dict.pos')}}',

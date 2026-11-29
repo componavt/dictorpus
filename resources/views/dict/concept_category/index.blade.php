@@ -9,36 +9,50 @@
 @stop
 
 @section('body')        
-        <p style="text-align:right">
-        @if (User::checkAccess('dict.edit'))
-            <a href="{{ LaravelLocalization::localizeURL('/dict/concept_category/create') }}">
-        @endif
-            {{ trans('messages.create_new_f') }}
-        @if (User::checkAccess('dict.edit'))
-            </a>
-        @endif
-        </p>
-        
-        <table class="table table-striped rwd-table wide-lg">
+    <p style="text-align:right">
+    @if (User::checkAccess('dict.edit'))
+        <a href="{{ LaravelLocalization::localizeURL('/dict/concept_category/create') }}">
+    @endif
+        {{ trans('messages.create_new_f') }}
+    @if (User::checkAccess('dict.edit'))
+        </a>
+    @endif
+    </p>
+
+    <table class="table table-striped rwd-table wide-lg">
         <thead>
             <tr>
-                <th>{{ trans('messages.code') }}</th>
-                <th>{{ trans('messages.section') }}</th>
-                <th>{{ trans('messages.in_english') }}</th>
+                <th>ID</th>
                 <th>{{ trans('messages.in_russian') }}</th>
+                <th>{{ trans('messages.in_english') }}</th>
+                <th>{{ trans('navigation.concepts') }}</th>
                 @if (User::checkAccess('dict.edit'))
                 <th>{{ trans('messages.actions') }}</th>
                 @endif
             </tr>
         </thead>
         <tbody>
-            @foreach($concept_categories as $concept_category)
+    @foreach($category_rows as $row)
+        <?php $concept_category = $row['category']; ?>
             <tr>
-                <td data-th="{{ trans('messages.code') }}">{{$concept_category->id}}</td>
-                <td data-th="{{ trans('messages.section') }}">{{$concept_category->section}}</td>
-                <td data-th="{{ trans('messages.in_english') }}">{{$concept_category->name_en}}</td>
-                <td data-th="{{ trans('messages.in_russian') }}">{{$concept_category->name_ru}}</td>
-                @if (User::checkAccess('dict.edit'))
+                <td data-th="ID">{{ $concept_category->id }}</td>
+                <td data-th="{{ trans('messages.in_russian') }}">
+                    <span style="margin-left: {{ $row['depth'] * 1.25 }}em">
+                        @if ($row['depth'])<span aria-hidden="true">↳</span> @endif
+                        {{ $concept_category->name_ru }}
+                    </span>
+                </td>
+                <td data-th="{{ trans('messages.in_english') }}">{{ $concept_category->name_en }}</td>
+                <td data-th="{{ trans('navigation.concepts') }}">
+        @if ($concept_category->concepts_count)
+                    <a href="{{ LaravelLocalization::localizeURL('/dict/concept') }}?search_category={{ rawurlencode((string) $concept_category->id) }}">
+        @endif
+                        {{ $concept_category->concepts_count }}
+        @if ($concept_category->concepts_count)
+                    </a>
+        @endif
+                </td>
+        @if (User::checkAccess('dict.edit'))
                 <td data-th="{{ trans('messages.actions') }}">
                     @include('widgets.form.button._edit', [
                         'is_button'=>true, 
@@ -50,12 +64,11 @@
                         'route' => 'concept_category.destroy', 
                         'args'=>['id' => $concept_category->id]])
                 </td>
-                @endif
+        @endif
             </tr>
-            @endforeach
+    @endforeach
         </tbody>
-        </table>
-    </div>
+    </table>
 @stop
 
 @section('footScriptExtra')

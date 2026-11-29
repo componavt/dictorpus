@@ -107,12 +107,16 @@ class Concept extends Model implements HasMediaConversions
      * 
      * @return Array [<key> => <value>,..]
      */
-    public static function getList($category_id = NULL, $pos_id = NULL)
+    public static function getList($category_id = NULL, $pos_id = NULL, $include_descendants = false)
     {
         $objs = self::orderBy('id');
 
-        if ($category_id) {
-            $objs = $objs->where('concept_category_id', $category_id);
+        if ($category_id !== null && $category_id !== '') {
+            if ($include_descendants) {
+                $objs->whereIn('concept_category_id', ConceptCategory::getBranchIds($category_id));
+            } else {
+                $objs->where('concept_category_id', $category_id);
+            }
         }
 
         if ($pos_id) {

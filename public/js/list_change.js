@@ -395,7 +395,7 @@ function selectBirthPlace(district_var = 'search_birth_district', region_var = '
     });
 }
 
-function selectConcept(category_var, pos_var, placeholder = '', allow_clear = false, label_id = null, status_in_label = 1) {
+function selectConcept(category_var, pos_var, placeholder = '', allow_clear = false, label_id = null, status_in_label = 1, include_descendants = false) {
     $(".select-concept").select2({
         allowClear: allow_clear,
         placeholder: placeholder,
@@ -408,6 +408,7 @@ function selectConcept(category_var, pos_var, placeholder = '', allow_clear = fa
                 return {
                     q: params.term, // search term
                     category_id: $("#" + category_var + " option:selected").val(),
+                    include_descendants: include_descendants ? 1 : 0,
                     pos_id: $("#" + pos_var + " option:selected").val(),
                     label_id: label_id,
                     status_in_label: status_in_label
