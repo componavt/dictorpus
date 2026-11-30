@@ -1226,4 +1226,33 @@ class KarNameTest extends TestCase
             array_intersect_key($stems ?? [], [4 => true, 5 => true])
         );
     }
+
+    public function testPluralFormsFromMiniTemplateMinisterijo()
+    {
+        $lang_id = 4;
+        $pos_id = 5;
+        $dialect_id = 46;
+        [$stems, $name_num] = KarName::stemsFromTemplate(
+            'ministerij|ö [ö]',
+            $lang_id,
+            $pos_id,
+            null,
+            $dialect_id
+        );
+
+        $this->assertSame(
+            [
+                4 => 'ministerijöi',
+                5 => 'ministerijöi',
+                24 => 'ministerijöjen', // генитив мн. ч.
+                61 => 'ministerijöih',  // иллатив мн. ч.
+            ],
+            [
+                4 => $stems[4],
+                5 => $stems[5],
+                24 => KarName::wordformByStems($stems, 24, $lang_id, $dialect_id, $name_num),
+                61 => KarName::wordformByStems($stems, 61, $lang_id, $dialect_id, $name_num),
+            ]
+        );
+    }
 }

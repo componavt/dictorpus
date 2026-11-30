@@ -330,7 +330,7 @@ class KarName
     /**
      * А. Если о.6 заканч. на
      * 0) твер: C[iuyoö] то о.6 + loi~löi;
-     * 1) с.к.: C[oö] и в с.ф. 3 слога, то о.6 + i;     (A.3)
+     * 1) с.к.: C[oö] и в с.ф. >=3 слогов, то о.6 + i;     (A.3)
      * 2) C[iuy] (А.1) 
      * ИЛИ (C[oö] и (лив. или с.к. и в с.ф. 2 слога)    (А.2)
      * ИЛИ Vi,                                          (А.7)
@@ -378,7 +378,7 @@ class KarName
         //        dd($stem6);
         if ($dialect_id == 47 && preg_match("/" . $C . "’?[iuyoö]$/u", $stem6)) {
             return $stem6 . KarGram::garmVowel($harmony, 'loi');
-        } elseif ($lang_id == 4 && preg_match("/" . $C . "’?[oö]$/u", $stem6) && $stem0_syll == 3) { // А.1
+        } elseif ($lang_id == 4 && preg_match("/" . $C . "’?[oö]$/u", $stem6) && ($stem0_syll == 3 || $dialect_id == 46 && $stem0_syll > 3)) { // А.1
             return $stem6 . 'i';
         } elseif (
             preg_match("/" . $C . "’?[iuy]$/u", $stem6) // А.2
