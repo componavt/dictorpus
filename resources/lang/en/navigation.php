@@ -108,5 +108,5 @@ return [
     'wordforms' => 'Wordforms',
     'user_manual' => 'User manual (in Russian)',
     'users' => 'Users',
-    'zaikovdict' => "Zaikov's dictionary",
+    'zaikovdict' => "Karelian-Russian Dictionary by P. M. Zaikov",
 ];
