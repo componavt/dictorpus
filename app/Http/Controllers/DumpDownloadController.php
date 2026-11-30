@@ -12,9 +12,7 @@ class DumpDownloadController extends Controller
      *
      * @return void
      */
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     /**
      * Show the application dashboard.
@@ -24,28 +22,30 @@ class DumpDownloadController extends Controller
     public function index()
     {
 
-	$dir = public_path('db') . '/';
+        $dir = public_path('db') . '/';
 
-	$files = scandir($dir,SCANDIR_SORT_DESCENDING);
+        $files = scandir($dir, SCANDIR_SORT_DESCENDING);
 
-	$dumps=array();
+        $dumps = array();
 
-	foreach ($files as $file) {
-           // List only regular, non-symlink VepKar dump files.
-           if (preg_match('/\Avepkardb-[0-9]{8}\.gz\z/', $file) !== 1
-               || !is_file($dir.$file)
-               || is_link($dir.$file)) {
-               continue;
-           }
-		$dumps[]=array("filename"=>$file,
-				"date"=>date("d-m-Y H:i:s",filemtime($dir.$file)),
-				"size"=>round(filesize($dir.$file)/(1024*1024),1),
-//				"href"=>env('APP_URL').$dir.$file
-				"href"=>"db/".$file
-				);
-	}
+        foreach ($files as $file) {
+            // List only regular, non-symlink VepKar dump files.
+            if (
+                preg_match('/\Avepkardb-[0-9]{8}\.gz\z/', $file) !== 1
+                || !is_file($dir . $file)
+                || is_link($dir . $file)
+            ) {
+                continue;
+            }
+            $dumps[] = array(
+                "filename" => $file,
+                "date" => date("d-m-Y H:i:s", filemtime($dir . $file)),
+                "size" => round(filesize($dir . $file) / (1024 * 1024), 1),
+                //				"href"=>config('app.url').$dir.$file
+                "href" => "db/" . $file
+            );
+        }
 
         return view('dumpindex')->with(array('dumps' => $dumps));
     }
-
 }

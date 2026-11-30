@@ -158,17 +158,17 @@ return [
         App\Providers\AuthServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
-        
+
         Collective\Html\HtmlServiceProvider::class,
-        
+
         Mcamara\LaravelLocalization\LaravelLocalizationServiceProvider::class,
         Anhskohbo\NoCaptcha\NoCaptchaServiceProvider::class,
-        
+
         ConsoleTVs\Charts\ChartsServiceProvider::class,
         Spatie\MediaLibrary\MediaLibraryServiceProvider::class,
- //        PhpConsole\Laravel\ServiceProvider::class,  // debug
-//        Barryvdh\Debugbar\ServiceProvider::class,   //composer require barryvdh/laravel-debugbar  // also debugger
-        
+        //        PhpConsole\Laravel\ServiceProvider::class,  // debug
+        //        Barryvdh\Debugbar\ServiceProvider::class,   //composer require barryvdh/laravel-debugbar  // also debugger
+
         App\Providers\DictorpusServiceProvider::class,
     ],
 
@@ -218,19 +218,24 @@ return [
         'Validator' => Illuminate\Support\Facades\Validator::class,
         'View' => Illuminate\Support\Facades\View::class,
 
-        'LaravelLocalization'=>Mcamara\LaravelLocalization\Facades\LaravelLocalization::class,
-        
+        'LaravelLocalization' => Mcamara\LaravelLocalization\Facades\LaravelLocalization::class,
+
         'Activation' => Cartalyst\Sentinel\Laravel\Facades\Activation::class,
         'Reminder'   => Cartalyst\Sentinel\Laravel\Facades\Reminder::class,
         'Sentinel'   => Cartalyst\Sentinel\Laravel\Facades\Sentinel::class,
-//        'Diff'       => ViKon\Diff\Diff::class,
+        //        'Diff'       => ViKon\Diff\Diff::class,
         'HtmlDiff'   => Caxy\HtmlDiff\HtmlDiff::class,
-        'NoCaptcha' => Anhskohbo\NoCaptcha\Facades\NoCaptcha::class,            
-//        'Debugbar' => Barryvdh\Debugbar\Facade::class,
-        
+        'NoCaptcha' => Anhskohbo\NoCaptcha\Facades\NoCaptcha::class,
+        //        'Debugbar' => Barryvdh\Debugbar\Facade::class,
+
         'User' => App\Models\User::class,
-        
+
         'Arrays' => App\Helpers\Arrays::class,
     ],
 
+    'tmp_dir'            => env('TMP_DIR'),
+    'log_slow_queries'   => env('LOG_SLOW_QUERIES', false),
+    'topkar_url'         => env('TOPKAR_URL'),
+    'root'               => env('APP_ROOT'),
+    'plot_celebration_id' => env('PLOT_CELEBRATION_ID'),
 ];

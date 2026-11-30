@@ -26,7 +26,7 @@ class ElfController extends Controller
     {
         $texts = Text::whereIn('id', function ($q) {
             $q->select('text_id')->from('plot_text')
-                ->where('plot_id', env('PLOT_CELEBRATION_ID'));
+                ->where('plot_id', config('app.plot_celebration_id'));
         })->orderBy('id')->get();
         //dd($texts);
         $text_places = [];

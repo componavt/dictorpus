@@ -573,10 +573,10 @@ class ExportController extends Controller
 
     public function annotatedText(Text $text, $type)
     {
-        if (!empty(env('TMP_DIR'))) {
-            Settings::setTempDir(env('TMP_DIR'));
+        if (!empty(config('app.tmp_dir'))) {
+            Settings::setTempDir(config('app.tmp_dir'));
         }
-        return response()->download($text->annotatedTextExport(env('TMP_DIR'), $type))
+        return response()->download($text->annotatedTextExport(config('app.tmp_dir'), $type))
             ->deleteFileAfterSend(true);
     }
 

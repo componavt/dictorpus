@@ -22,7 +22,7 @@ trait Toponyms
     {
         $out = [];
         foreach ($this->toponyms as $toponym) {
-            $out[] = '<a href="' . env('TOPKAR_URL') . app()->getLocale() . '/dict/toponyms/' . $toponym->id . '">' . $toponym->name . '</a>';
+            $out[] = '<a href="' . config('app.topkar_url') . app()->getLocale() . '/dict/toponyms/' . $toponym->id . '">' . $toponym->name . '</a>';
         }
         return join($div, $out);
     }

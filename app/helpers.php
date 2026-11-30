@@ -156,7 +156,7 @@ function createRevisionRecord($obj, $key, $old = null, $new = null)
 if (!function_exists('css')) {
     function css($filename)
     {
-        $code = @filemtime(env('APP_ROOT') . 'public/css/' . $filename . '.css');
+        $code = @filemtime(config('app.root') . 'public/css/' . $filename . '.css');
         return '<link href="/css/' . $filename . '.css?' . $code . '" rel="stylesheet">';
     }
 }
@@ -234,7 +234,7 @@ if (! function_exists('is_editor')) {
 if (!function_exists('js')) {
     function js($filename)
     {
-        $code = @filemtime(env('APP_ROOT') . 'public/js/' . $filename . '.js');
+        $code = @filemtime(config('app.root') . 'public/js/' . $filename . '.js');
         return '<script src="/js/' . $filename . '.js?' . $code . '"></script>';
     }
 }
