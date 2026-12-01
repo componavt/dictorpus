@@ -162,4 +162,18 @@ class ConceptCategory extends Model
 
         return $rows;
     }
+
+    public static function addNumbering(array $rows)
+    {
+        $numbers = [];
+        foreach ($rows as $i => $row) {
+            $category = $row['category'];
+            $parentKey = ':' . $category->parent_id;
+            $prefix = $category->parent_id !== null && isset($numbers[$parentKey]) ? $numbers[$parentKey] . '.' : '';
+            $numbers[':' . $category->id] = $prefix . $category->sequence_number;
+            $rows[$i]['number'] = $numbers[':' . $category->id];
+        }
+
+        return $rows;
+    }
 }

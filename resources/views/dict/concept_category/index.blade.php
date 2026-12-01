@@ -22,6 +22,7 @@
     <table class="table table-striped rwd-table wide-lg">
         <thead>
             <tr>
+                <th>No</th>
                 <th>ID</th>
                 <th>{{ trans('messages.in_russian') }}</th>
                 <th>{{ trans('messages.in_english') }}</th>
@@ -35,6 +36,7 @@
     @foreach($category_rows as $row)
         <?php $concept_category = $row['category']; ?>
             <tr>
+                <td data-th="No">{{ $row['number'] }}</td>
                 <td data-th="ID">{{ $concept_category->id }}</td>
                 <td data-th="{{ trans('messages.in_russian') }}">
                     <span style="margin-left: {{ $row['depth'] * 1.25 }}em">

@@ -67,4 +67,19 @@ class ConceptCategoryTreeTest extends \PHPUnit_Framework_TestCase
         $this->assertSame([12, 9, 9, 4], array_column($rows, 'branch_concepts_count'));
         $this->assertSame([true, true, false, false], array_column($rows, 'has_children'));
     }
+
+    public function testNumberingJoinsParentAndOwnSequenceNumbers()
+    {
+        $categories = [
+            (object) ['id' => 'A', 'parent_id' => null, 'sequence_number' => 1],
+            (object) ['id' => 'B', 'parent_id' => null, 'sequence_number' => 2],
+            (object) ['id' => 'A1', 'parent_id' => 'A', 'sequence_number' => 1],
+            (object) ['id' => 'A2', 'parent_id' => 'A', 'sequence_number' => 2],
+            (object) ['id' => 'B1', 'parent_id' => 'B', 'sequence_number' => 1],
+        ];
+
+        $rows = ConceptCategory::addNumbering(ConceptCategory::getTreeRows($categories));
+
+        $this->assertSame(['1', '1.1', '1.2', '2', '2.1'], array_column($rows, 'number'));
+    }
 }
