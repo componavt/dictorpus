@@ -43,19 +43,17 @@
     {!!Html::script('js/list_change.js')!!}
     {!! js('olodict') !!}
     {!!Html::script('js/meaning.js')!!}
+    @include('widgets.form._concept_category_scripts')
 @stop
 
 @section('jqueryFunc')
     toggleSpecial();
+    $('#search_concept_category').attr('data-placeholder', '{{ trans('olodict.topic') }}');
+    initConceptCategorySelects(document);
     selectConcept('search_concept_category', 'search_pos', '{{ trans('dict.concept') }}', true, '{{ $label_id }}', 1, true);
     $(".select-pos").select2({
         allowClear: false,
         placeholder: '{{trans('dict.pos')}}',
-        width: '100%'
-    });
-    $(".select-topic").select2({
-        allowClear: false,
-        placeholder: '{{trans('olodict.topic')}}',
         width: '100%'
     });
     @foreach($lemmas as $lemma)

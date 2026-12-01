@@ -1,6 +1,6 @@
 <div class="form-group">
     {!! Form::label('parent_id', 'Родитель (— без родителя)') !!}
-    {!! Form::select('parent_id', $parent_values, null, ['class' => 'form-control']) !!}
+    {!! Form::select('parent_id', $parent_values, null, ['class' => 'form-control', 'data-concept-category' => '1']) !!}
     @if ($errors->has('parent_id'))
         <span class="help-block">{{ $errors->first('parent_id') }}</span>
     @endif

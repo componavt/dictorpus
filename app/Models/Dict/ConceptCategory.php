@@ -74,6 +74,13 @@ class ConceptCategory extends Model
         return $list;
     }
 
+    public static function getRootIds()
+    {
+        return self::whereNull('parent_id')->pluck('id')->map(function ($id) {
+            return (string) $id;
+        })->all();
+    }
+
     public static function getParentList($id)
     {
         $list = ['' => '—'];

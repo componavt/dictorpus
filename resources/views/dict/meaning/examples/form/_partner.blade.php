@@ -72,6 +72,7 @@
         {!! Form::select('partner_category_id', $partner_category_values, $partner_category_id, [
             'id' => 'example-search-partner-category',
             'class' => 'form-control',
+            'data-concept-category' => '1',
         ]) !!}
     </div>
     @endif

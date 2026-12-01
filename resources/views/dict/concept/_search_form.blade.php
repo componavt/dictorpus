@@ -13,7 +13,7 @@
                 ['name' => 'search_category', 
                  'values' => $category_values,
                  'value' => $url_args['search_category'],
-                 'attributes' => ['placeholder' => trans('messages.category')]]) 
+                 'attributes' => ['placeholder' => trans('messages.category'), 'data-concept-category' => '1']])
     </div>
     <div class="col-sm-3">
          @include('widgets.form.formitem._text', 

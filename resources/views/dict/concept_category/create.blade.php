@@ -12,3 +12,11 @@
                                       'action' => 'create'])
         {!! Form::close() !!}
 @stop
+
+@section('footScriptExtra')
+    @include('widgets.form._concept_category_scripts')
+@stop
+
+@section('jqueryFunc')
+    initConceptCategorySelects(document);
+@stop

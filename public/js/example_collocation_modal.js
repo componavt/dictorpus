@@ -115,6 +115,8 @@ function openExampleCollocation(el, event) {
             return;
         }
 
+        initConceptCategorySelects(body);
+
         if (modal.hasClass('in')) {
             body.find('[name="concept_category_id"]').trigger('focus');
         } else {

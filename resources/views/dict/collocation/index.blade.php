@@ -175,9 +175,11 @@
 
 @section('footScriptExtra')
     {!! Html::script('js/select2.min.js') !!}
+    @include('widgets.form._concept_category_scripts')
 @stop
 
 @section('jqueryFunc')
+    initConceptCategorySelects(document);
     var partner_select = $('#collocate_meaning_id');
 
     var dictionary_gloss = partner_select

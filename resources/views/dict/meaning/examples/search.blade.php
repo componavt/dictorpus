@@ -124,6 +124,7 @@ data-source-excluded-message="{{ trans('meaning_examples.source_meaning_excluded
     {!! js('meaning_examples') !!}
     {!! js('collocation_examples') !!}
     {!! js('example_collocation_modal') !!}
+    @include('widgets.form._concept_category_scripts')
 @stop
 
 @section('jqueryFunc')
@@ -133,6 +134,7 @@ data-source-excluded-message="{{ trans('meaning_examples.source_meaning_excluded
     initCollocationExampleAttach();
     initExampleCollocationModal();
     updateExampleCollocationMarks();
+    initConceptCategorySelects(document);
 
     var example_page = $('.meaning-example-search');
 

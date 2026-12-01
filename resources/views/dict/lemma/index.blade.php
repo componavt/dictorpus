@@ -146,6 +146,7 @@
     {!!Html::script('js/list_change.js')!!}
     {!!Html::script('js/search.js')!!}
     {!!Html::script('js/help.js')!!}
+    @include('widgets.form._concept_category_scripts')
 @stop
 
 @section('jqueryFunc')
@@ -154,6 +155,7 @@
     recDelete('{{ trans('messages.confirm_delete') }}');
     selectWithLang('.select-dialects', "/dict/dialect/list", 'search_lang', '');
     selectConcept('search_concept_category', 'search_pos', '', true, null, 1, true);
+    initConceptCategorySelects(document);
 @stop
 
 

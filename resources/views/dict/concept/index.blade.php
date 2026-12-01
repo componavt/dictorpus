@@ -89,10 +89,12 @@
 @section('footScriptExtra')
     {!!Html::script('js/rec-delete-link.js')!!}
     {!!Html::script('js/meaning.js')!!}
+    @include('widgets.form._concept_category_scripts')
 @stop
 
 @section('jqueryFunc')
     recDelete('{{ trans('messages.confirm_delete') }}');
+    initConceptCategorySelects(document);
     @foreach($concepts as $concept)
         loadPhoto('concept', {{$concept->id}}, '/dict/concept/{{$concept->id}}/photo_preview');
     @endforeach
