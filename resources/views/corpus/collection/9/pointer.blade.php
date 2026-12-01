@@ -483,7 +483,7 @@
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a></li>
         <li>Обводит круг вокруг слушающих 
             1595/4, 
-            1598/8, 
+            <a href="{{ route('text.show', 10520). ($for_print ? '?for_print=1' : '') }}">1598/8</a>, 
             <a href="{{ route('text.show', 9242). ($for_print ? '?for_print=1' : '') }}">1702/17</a>, 
             2219/23, 
             <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a>, 
@@ -601,13 +601,13 @@
     <p><b>A.</b> Кегри – это</p>
     <ol>
         <li>Невидимый(ая) покровитель(ница) прядения 
-            2553/11</li>
+            <a href="{{ route('text.show', 10517). ($for_print ? '?for_print=1' : '') }}">2253/11</a></li>
     </ol>
 
     <p><b>B.</b> Действия Кегри</p>
     <ol>
         <li>Может ударить по рукам 
-            2553/11</li>
+            <a href="{{ route('text.show', 10517). ($for_print ? '?for_print=1' : '') }}">2253/11</a></li>
         <li>Уронить колокольчики с шеи животных 
             <a href="{{ route('text.show', 9205). ($for_print ? '?for_print=1' : '') }}">2328/23</a></li>
     </ol>
@@ -617,7 +617,7 @@
         <li>Снимает колокольчики с шеи животных 
             <a href="{{ route('text.show', 9205). ($for_print ? '?for_print=1' : '') }}">2328/23</a></li>
         <li>Готовит (прядет) моток (клубок) ниток 
-            2553/11</li>
+            <a href="{{ route('text.show', 10517). ($for_print ? '?for_print=1' : '') }}">2253/11</a></li>
     </ol>
 @stop
 
