@@ -28,7 +28,9 @@ class MeaningExampleSearch
             'distance_from' => -1,
             'distance_to' => 1,
             'example_status' => 'all',
+            'partner_category_ids' => [],
             'partner_gramset_ids' => [],
+            'partner_pos_id' => 0,
             'partner_threshold' => 0,
             'same_gramset' => true,
             'source_gramset_ids' => [],
@@ -87,11 +89,11 @@ class MeaningExampleSearch
     {
         $query = $this->sourceQuery();
 
-        if ($this->partner) {
+        if ($this->hasPartnerFilter()) {
             $query = $this->addPartner($query);
 
             if ($this->options['same_gramset']) {
-                $query = $this->applyCommonGramset($query);
+                $query = $this->applyCommonGramset($query, true);
             }
         }
 
@@ -106,20 +108,19 @@ class MeaningExampleSearch
     {
         $status = $this->options['example_status'];
 
-        if (!$this->partner || $status === 'all') {
+        if (!$this->hasPartnerFilter() || $status === 'all') {
             return $query;
         }
 
-        $sql = 'SELECT 1
-        FROM collocation_examples AS ce
+        $sql = 'SELECT 1 FROM collocation_examples AS ce
         JOIN collocations AS c ON c.id = ce.collocation_id
         WHERE c.meaning_id = ?
-            AND c.collocate_meaning_id = ?
+            AND c.collocate_meaning_id = mt2.meaning_id
             AND ce.text_id = w1.text_id
             AND ce.source_w_id = w1.w_id
             AND ce.partner_w_id = w2.w_id';
 
-        $bindings = [(int)$this->source->id, (int)$this->partner->id];
+        $bindings = [(int)$this->source->id];
 
         if ($status === 'unreviewed') {
             return $query->whereRaw('NOT EXISTS (' . $sql . ')', $bindings);
@@ -168,15 +169,44 @@ class MeaningExampleSearch
         );
     }
 
-    /**
-     * Ограничивает соседние употребления выбранным значением партнёра.
-     */
-    protected function addPartner(Builder $query)
+    protected function hasPartnerFilter()
+    {
+        return $this->partner !== null || $this->options['partner_pos_id'] > 0
+            || !empty($this->options['partner_category_ids']);
+    }
+
+    protected function partnerOccurrencesQuery(Builder $query)
     {
         $query = $this->addNeighbourWords($query)
-            ->where('mt2.meaning_id', $this->partner->id);
+            ->join('meanings as m2', 'm2.id', '=', 'mt2.meaning_id')
+            ->join('lemmas as l2', 'l2.id', '=', 'm2.lemma_id')
+            ->where('l2.lang_id', $this->source->lemma->lang_id);
 
-        return $this->applyPartnerGramsets($query);
+        if ($this->options['partner_pos_id'] > 0) {
+            $query->where('l2.pos_id', $this->options['partner_pos_id']);
+        }
+
+        $category_ids = $this->options['partner_category_ids'];
+        if ($category_ids) {
+            $query->whereIn('mt2.meaning_id', function ($query) use ($category_ids) {
+                $query->select('cm.meaning_id')->from('concept_meaning as cm')
+                    ->join('concepts as c', 'c.id', '=', 'cm.concept_id')
+                    ->whereIn('c.concept_category_id', $category_ids);
+            });
+        }
+
+        return $this->applyPartnerGramsets($query, true);
+    }
+
+    protected function addPartner(Builder $query)
+    {
+        $query = $this->partnerOccurrencesQuery($query);
+
+        if ($this->partner !== null) {
+            $query->where('mt2.meaning_id', $this->partner->id);
+        }
+
+        return $query->addSelect('mt2.meaning_id as partner_meaning_id');
     }
 
     /**
@@ -304,7 +334,7 @@ class MeaningExampleSearch
             ->orderBy('w1.word_number')
             ->orderBy('w1.id');
 
-        if ($this->partner) {
+        if ($this->hasPartnerFilter()) {
             $query->orderBy('w2.word_number')
                 ->orderBy('w2.id');
         }
@@ -313,15 +343,8 @@ class MeaningExampleSearch
 
         foreach ($query->take($limit)->get() as $row) {
             $sample = (array) $row;
-
-            $sample['sentence'] = trim(preg_replace(
-                '/\s+/u',
-                ' ',
-                strip_tags((string) $sample['text_xml'])
-            ));
-
+            $sample['sentence'] = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $sample['text_xml'])));
             unset($sample['text_xml']);
-
             $samples[] = $sample;
         }
 
@@ -466,7 +489,6 @@ class MeaningExampleSearch
         foreach ($sentences as $sentence) {
             $sentence_id = (int) $sentence->id;
             $text_xml = (string) $sentence->text_xml;
-
             $items[$sentence_id]['text_xml'] = $text_xml;
             $items[$sentence_id]['sentence'] = trim(preg_replace('/\s+/u', ' ', strip_tags($text_xml)));
         }
@@ -478,14 +500,13 @@ class MeaningExampleSearch
             ->orderBy('w1.word_number')
             ->orderBy('w1.id');
 
-        if ($this->partner) {
+        if ($this->hasPartnerFilter()) {
             $matches_query->orderBy('w2.word_number')
                 ->orderBy('w2.id');
         }
 
         foreach ($matches_query->get() as $match) {
             $sentence_id = (int) $match->sentence_id;
-
             $items[$sentence_id]['matches'][] = (array) $match;
         }
 
@@ -498,24 +519,18 @@ class MeaningExampleSearch
      */
     public function partnerMeaningsQuery()
     {
-        $query = $this->addNeighbourWords($this->sourceQuery())
-            ->join('meanings as m2', 'm2.id', '=', 'mt2.meaning_id')
-            ->join('lemmas as l2', 'l2.id', '=', 'm2.lemma_id')
-            ->where('l2.lang_id', $this->source->lemma->lang_id);
-
-        $query = $this->applyPartnerGramsets($query, true);
+        $query = $this->partnerOccurrencesQuery($this->sourceQuery());
 
         if ($this->options['same_gramset']) {
             $query = $this->applyCommonGramset($query, true);
         }
 
-        return $query
-            ->select([
-                'm2.id as meaning_id',
-                'l2.id as lemma_id',
-                'l2.lemma',
-                'm2.meaning_n',
-            ])
+        return $query->select([
+            'm2.id as meaning_id',
+            'l2.id as lemma_id',
+            'l2.lemma',
+            'm2.meaning_n'
+        ])
             ->distinct();
     }
 

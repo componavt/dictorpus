@@ -96,26 +96,29 @@ function setCollocationExampleState(block, status, decision_id) {
 
 function initCollocationExampleReviewFilter() {
     var section = $('#example-review-filter');
-    var status = section.find('select[name="example_status"]');
-    var partner = section.closest('form').find('[name="partner_meaning_id"]');
-
-    if (!section.length || !partner.length) {
+    if (!section.length) {
         return;
     }
 
-    function updateReviewFilter() {
-        var has_partner = !!partner.val();
+    var form = section.closest('form');
+    var status = section.find('[name="example_status"]');
+    var fields = form.find('[name="partner_pos_id"], [name="partner_category_id"], [name="partner_meaning_id"]');
 
-        if (!has_partner) {
+    function update() {
+        var has_filter = parseInt(form.find('[name="partner_pos_id"]').val(), 10) > 0
+            || Boolean(form.find('[name="partner_category_id"]').val())
+            || Boolean(form.find('[name="partner_meaning_id"]').val());
+
+        if (!has_filter) {
             status.val('all');
         }
 
-        status.prop('disabled', !has_partner);
-        section.toggle(has_partner);
+        status.prop('disabled', !has_filter);
+        section.toggle(has_filter);
     }
 
-    partner.off('change.collocationReviewFilter')
-        .on('change.collocationReviewFilter', updateReviewFilter);
+    fields.off('change.collocationReviewFilter')
+        .on('change.collocationReviewFilter', update);
 
-    updateReviewFilter();
+    update();
 }

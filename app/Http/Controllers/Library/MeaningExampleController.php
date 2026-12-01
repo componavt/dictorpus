@@ -19,6 +19,7 @@ use App\Models\Corpus\MeaningTextRel;
 use App\Models\Corpus\SentenceFragment;
 use App\Models\Corpus\TextWordform;
 use App\Models\Corpus\Word;
+use App\Models\Dict\ConceptCategory;
 use App\Models\Dict\Gramset;
 use App\Models\Dict\Meaning;
 use App\Models\Dict\Wordform;
@@ -589,6 +590,39 @@ class MeaningExampleController extends Controller
      */
     public function partners($meaning_id, Request $request)
     {
+        $category_id = $request->input('partner_category_id', '');
+        if ($category_id === null) {
+            $category_id = '';
+        }
+
+        $category_ids = [];
+        if ($category_id !== '') {
+            if (!is_string($category_id) || strlen($category_id) > 4) {
+                abort(422);
+            }
+
+            $category_ids = ConceptCategory::getBranchIds($category_id);
+            if (!$category_ids) {
+                abort(422);
+            }
+        }
+
+        $selected_meaning_id = $request->input('check_partner_meaning_id');
+
+        if ($selected_meaning_id !== null) {
+            if (!is_scalar($selected_meaning_id) || !preg_match('/^[1-9][0-9]*$/D', (string) $selected_meaning_id)) {
+                abort(422);
+            }
+
+            $matches_topic = !$category_ids || \Illuminate\Support\Facades\DB::table('concept_meaning as cm')
+                ->join('concepts as c', 'c.id', '=', 'cm.concept_id')
+                ->where('cm.meaning_id', $selected_meaning_id)
+                ->whereIn('c.concept_category_id', $category_ids)
+                ->exists();
+
+            return response()->json(['matches_topic' => $matches_topic]);
+        }
+
         $input = $this->partnerSearchInput($request);
 
         $this->validate($request, [
@@ -626,6 +660,7 @@ class MeaningExampleController extends Controller
                 'distance_from' => $input['distance_from'],
                 'distance_to' => $input['distance_to'],
                 'partner_gramset_ids' => $partner_gramsets['ids'],
+                'partner_category_ids' => $category_ids,
                 'partner_threshold' => $input['only_checked'],
                 'same_gramset' => (bool) $input['same_gramset'],
                 'source_gramset_ids' => $extra_filters['options']['source_gramset_ids'],
@@ -1310,12 +1345,31 @@ class MeaningExampleController extends Controller
         $partner = $filters['partner'];
         $selected = $filters['selected_filters'];
 
+        $category_id = $input['partner_category_id'] ?? '';
+        $category_ids = [];
+
+        if ($category_id !== '') {
+            if (!is_string($category_id) || strlen($category_id) > 4) {
+                abort(422);
+            }
+
+            $category_ids = ConceptCategory::getBranchIds($category_id);
+            if (!$category_ids) {
+                abort(422);
+            }
+        }
+
+        $partner_pos_id = (int) $input['partner_pos_id'];
+        $has_partner_filter = $partner !== null || $partner_pos_id > 0 || $category_id !== '';
+
         $search = new MeaningExampleSearch($source, $partner, [
             'corpus_ids' => $selected['corpus_ids'],
             'distance_from' => (int) $input['distance_from'],
             'distance_to' => (int) $input['distance_to'],
             'example_status' => $input['example_status'],
+            'partner_category_ids' => $category_ids,
             'partner_gramset_ids' => $selected['partner_gramset_ids'] ?? [],
+            'partner_pos_id' => $partner_pos_id,
             'partner_threshold' => (int) $input['only_checked'],
             'same_gramset' => (bool) (int) $input['same_gramset'],
             'source_gramset_ids' => $selected['source_gramset_ids'],
@@ -1330,8 +1384,9 @@ class MeaningExampleController extends Controller
 
         $query = array_merge($selected, array_map('intval', $input), [
             'partner_meaning_id' => $partner ? $partner->id : '',
+            'partner_category_id' => $category_id,
             'synset_id' => $this->synset_id,
-            'example_status' => $partner ? $input['example_status'] : 'all',
+            'example_status' => $has_partner_filter ? $input['example_status'] : 'all',
         ]);
 
         unset($query['page']);
@@ -1380,6 +1435,8 @@ class MeaningExampleController extends Controller
             'lemma' => $source->lemma,
             'meaning_labels' => $source->showShortLabels(),
             'partner' => $partner,
+            'partner_category_id' => $input['partner_category_id'] ?? '',
+            'partner_category_values' => ['' => trans('meaning_examples.all_topics')] + ConceptCategory::getList(),
             'partner_gramsets' => $partner_gramsets,
             'partner_pos_id' => $partner_pos_id,
             'partner_text' => $partner ? $this->partnerOptionText($partner) : '',

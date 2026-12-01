@@ -41,21 +41,19 @@ function initExampleCombinationConditions() {
 
 function initExampleCombinationVisibility() {
     $('#example-search-partner').each(function () {
-        var partner = $(this);
-        var form = partner.closest('form');
-        var pos = form.find('[name="partner_pos_id"]');
+        var form = $(this).closest('form');
+        var fields = form.find('[name="partner_pos_id"], [name="partner_category_id"], [name="partner_meaning_id"]');
         var section = form.find('.example-combination-section');
 
         function update() {
-            var has_partner = Boolean(partner.val());
-            var has_pos = parseInt(pos.val(), 10) > 0;
-            section.toggle(has_partner || has_pos);
+            var has_filter = parseInt(form.find('[name="partner_pos_id"]').val(), 10) > 0
+                || Boolean(form.find('[name="partner_category_id"]').val())
+                || Boolean(form.find('[name="partner_meaning_id"]').val());
+
+            section.toggle(has_filter);
         }
 
-        partner.off('change.exampleCombinationVisibility')
-            .on('change.exampleCombinationVisibility', update);
-
-        pos.off('change.exampleCombinationVisibility')
+        fields.off('change.exampleCombinationVisibility')
             .on('change.exampleCombinationVisibility', update);
 
         update();

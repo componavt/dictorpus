@@ -66,6 +66,16 @@
         aria-live="polite"></p>
     </div>
 
+    @if (isset($partner_category_values))
+    <div class="form-group">
+        <label for="example-search-partner-category">{{ trans('meaning_examples.partner_topic') }}</label>
+        {!! Form::select('partner_category_id', $partner_category_values, $partner_category_id, [
+            'id' => 'example-search-partner-category',
+            'class' => 'form-control',
+        ]) !!}
+    </div>
+    @endif
+
     <div class="form-group">
         <label for="example-search-partner">{{ trans('meaning_examples.partner') }}</label>
         <select id="example-search-partner" name="partner_meaning_id" class="form-control"

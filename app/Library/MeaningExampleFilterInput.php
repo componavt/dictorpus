@@ -155,6 +155,7 @@ class MeaningExampleFilterInput
             'distance_from' => -1,
             'distance_to' => 1,
             'example_status' => !empty($raw['synset_id']) && !empty($raw['partner_meaning_id']) ? 'unreviewed' : 'all',
+            'partner_category_id' => '',
             'partner_meaning_id' => '',
             'partner_pos_id' => 0,
             'only_checked' => 0,

@@ -110,6 +110,7 @@ function initExamplePartnerSelect() {
                 return {
                     q: params.term || '',
                     page: params.page || 1,
+                    partner_category_id: form.find('[name="partner_category_id"]').val() || '',
                     partner_gramset_ids: form.find('[name="partner_gramset_ids[]"]').val() || [],
                     partner_pos_id: form.find('[name="partner_pos_id"]').val() || 0,
                     source_gramset_ids: form.find('[name="source_gramset_ids[]"]').val() || [],
@@ -126,6 +127,31 @@ function initExamplePartnerSelect() {
                 return data;
             }
         }
+    });
+
+    var topic = form.find('[name="partner_category_id"]');
+    var topic_check = 0;
+
+    topic.off('change.examplePartnerTopic').on('change.examplePartnerTopic', function () {
+        var check = ++topic_check;
+        var category_id = topic.val() || '';
+        var meaning_id = partner_select.val();
+
+        partner_select.select2('close');
+
+        if (!category_id || !meaning_id) {
+            return;
+        }
+
+        $.getJSON(partner_select.attr('data-search-url'), {
+            partner_category_id: category_id,
+            check_partner_meaning_id: meaning_id
+        }).done(function (result) {
+            if (check === topic_check && partner_select.val() === meaning_id
+                && result && result.matches_topic === false) {
+                partner_select.val(null).trigger('change');
+            }
+        });
     });
 
     form.find('[name="partner_pos_id"]')

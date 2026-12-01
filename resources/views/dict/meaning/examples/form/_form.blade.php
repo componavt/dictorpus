@@ -7,6 +7,12 @@
         @include('dict.synset._candidate_members')
     @endif
 
+    <?php
+    $has_partner_filter = !empty($partner)
+        || (int) request()->input('partner_pos_id', 0) > 0
+        || (isset($partner_category_id) && $partner_category_id !== '');
+    ?>
+
     <div class="example-word-columns">
         <div class="example-word-column">
             <fieldset class="example-form-section">
@@ -27,16 +33,16 @@
             </fieldset>
 
             <fieldset class="example-form-section example-form-section-plain example-combination-section"
-                      @if (empty($candidate_mode) && empty($partner) && (int) request()->input('partner_pos_id', 0) === 0) style="display: none;" @endif>
+                      @if (empty($candidate_mode) && !$has_partner_filter) style="display: none;" @endif>
                 <legend>{{ trans('meaning_examples.combination_section') }}</legend>
                 @include('dict.meaning.examples.form._conditions')
             </fieldset>
 
             @if (isset($example_status) && empty($candidate_mode) && empty($matrix_mode))
-            <fieldset id="example-review-filter" class="example-form-section example-form-section-plain" @if (empty($partner)) style="display: none;" @endif>
+            <fieldset id="example-review-filter" class="example-form-section example-form-section-plain" @if (!$has_partner_filter) style="display: none;" @endif>
                 <legend>{{ trans('collocation_examples.review_status') }}</legend>
                 <div class="form-group">
-                    <select name="example_status" id="example-status" class="form-control" aria-describedby="example-status-hint" @if (empty($partner)) disabled @endif>
+                    <select name="example_status" id="example-status" class="form-control" aria-describedby="example-status-hint" @if (!$has_partner_filter) disabled @endif>
                         @foreach (['all', 'unreviewed', 'attached', 'rejected'] as $status_value)
                         <option value="{{ $status_value }}" {{ $example_status === $status_value ? 'selected' : '' }}>
                             {{ trans('collocation_examples.filter_'.$status_value) }}
