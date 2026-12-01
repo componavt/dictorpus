@@ -21,7 +21,7 @@
     <p><b>A.</b> Сюндю – это</p>
     <ol>
         <li>Черт 
-            132/72а, 
+            <a href="{{ route('text.show', 10506). ($for_print ? '?for_print=1' : '') }}">132/72а</a>, 
             <a href="{{ route('text.show', 9288). ($for_print ? '?for_print=1' : '') }}">3431/32</a>, 
             <a href="{{ route('text.show', 9307). ($for_print ? '?for_print=1' : '') }}">3458/17</a></li>
         <li>Водяной 
@@ -43,7 +43,7 @@
     <p><b>B.</b> Появление Сюндю в виде</p>
     <ol>
         <li>Копна сена 
-            132/91а, 
+            <a href="{{ route('text.show', 10507). ($for_print ? '?for_print=1' : '') }}">132/91а</a>, 
             <a href="{{ route('text.show', 9297). ($for_print ? '?for_print=1' : '') }}">701/4</a>, 
             <a href="{{ route('text.show', 9298). ($for_print ? '?for_print=1' : '') }}">1734/8</a>, 
             2357/13, 
@@ -81,11 +81,11 @@
         <li>В доме 
             <a href="{{ route('text.show', 9303). ($for_print ? '?for_print=1' : '') }}">3429/20</a></li>
         <li>Под столом, накрывшись скатертью 
-            132/72а</li>
+            <a href="{{ route('text.show', 10506). ($for_print ? '?for_print=1' : '') }}">132/72а</a></li>
         <li>На печке, свесив голову 
             <a href="{{ route('text.show', 9308). ($for_print ? '?for_print=1' : '') }}">3363/17</a></li>
         <li>Во сне 
-            132/91а, 
+            <a href="{{ route('text.show', 10507). ($for_print ? '?for_print=1' : '') }}">132/91а</a>, 
             <a href="{{ route('text.show', 9298). ($for_print ? '?for_print=1' : '') }}">1734/8</a></li>
         <li>Под окном 
             <a href="{{ route('text.show', 9297). ($for_print ? '?for_print=1' : '') }}">701/4</a>, 
@@ -146,7 +146,7 @@
         <li>Выходит из проруби 
             <a href="{{ route('text.show', 9299). ($for_print ? '?for_print=1' : '') }}">1735/6</a></li>
         <li>Выходит из проруби и гонится следом 
-            132/91а, 
+            <a href="{{ route('text.show', 10507). ($for_print ? '?for_print=1' : '') }}">132/91а</a>, 
             <a href="{{ route('text.show', 9297). ($for_print ? '?for_print=1' : '') }}">701/4</a>, 
             <a href="{{ route('text.show', 9298). ($for_print ? '?for_print=1' : '') }}">1734/8</a>, 
             2936/3, 
@@ -177,7 +177,7 @@
         <li>Освобождает от болезни 
             <a href="{{ route('text.show', 9305). ($for_print ? '?for_print=1' : '') }}">2949/3</a></li>
         <li>Приносит шашку 
-            132/72а</li>
+            <a href="{{ route('text.show', 10506). ($for_print ? '?for_print=1' : '') }}">132/72а</a></li>
         <li>Жалеет хромоножку 
             <a href="{{ route('text.show', 9297). ($for_print ? '?for_print=1' : '') }}">3370/3а</a></li>
         <li>Дает ключи счастья (удачи) 
@@ -190,7 +190,7 @@
     <p><b>E.</b> Предсказания Сюндю</p>
     <ol>
         <li>Свадьба 
-            132/72а, 
+            <a href="{{ route('text.show', 10506). ($for_print ? '?for_print=1' : '') }}">132/72а</a>, 
             <a href="{{ route('text.show', 9297). ($for_print ? '?for_print=1' : '') }}">701/4</a>,  
             <a href="{{ route('text.show', 9265). ($for_print ? '?for_print=1' : '') }}">3064/14</a>, 
             <a href="{{ route('text.show', 9319). ($for_print ? '?for_print=1' : '') }}">3067/27-30</a>, 
@@ -217,7 +217,7 @@
     <p><b>F.</b> Действия человека перед встречей и проводами Сюндю</p>
     <ol>
         <li>Перед встречей жарят блины (портянки для Сюндю) 
-            2253/10, 
+            <a href="{{ route('text.show', 10516). ($for_print ? '?for_print=1' : '') }}">2253/10</a>, 
             <a href="{{ route('text.show', 9265). ($for_print ? '?for_print=1' : '') }}">3064/14</a>, 
             3066/2-3, 
             <a href="{{ route('text.show', 9319). ($for_print ? '?for_print=1' : '') }}">3067/27-30</a>, 
@@ -284,12 +284,12 @@
         <li>Воткнуть горящие свечи 
             <a href="{{ route('text.show', 9297). ($for_print ? '?for_print=1' : '') }}">2949/10</a></li>
         <li>С молитвой закрыть двери 
-            132/91а, 
+            <a href="{{ route('text.show', 10507). ($for_print ? '?for_print=1' : '') }}">132/91а</a>, 
             <a href="{{ route('text.show', 9297). ($for_print ? '?for_print=1' : '') }}">701/4</a>, 
             <a href="{{ route('text.show', 9298). ($for_print ? '?for_print=1' : '') }}">1734/8</a>, 
             <a href="{{ route('text.show', 9303). ($for_print ? '?for_print=1' : '') }}">3429/20</a></li>
         <li>Надеть молочные крынки на голову 
-            132/91а, 
+            <a href="{{ route('text.show', 10507). ($for_print ? '?for_print=1' : '') }}">132/91а</a>, 
             <a href="{{ route('text.show', 9288). ($for_print ? '?for_print=1' : '') }}">3431/32</a></li>
     </ol>
 
@@ -338,11 +338,11 @@
             <a href="{{ route('text.show', 9257). ($for_print ? '?for_print=1' : '') }}">1547/3</a>, 
             1701/1, 
             <a href="{{ route('text.show', 9239). ($for_print ? '?for_print=1' : '') }}">2213/11</a>, 
-            2511/13-14, 
+            <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a>, 
             <a href="{{ route('text.show', 9236). ($for_print ? '?for_print=1' : '') }}">2547/1</a>, 
-            2547/20, 
-            2610/2, 
-            2731/3, 
+            <a href="{{ route('text.show', 10536). ($for_print ? '?for_print=1' : '') }}">2547/20</a>, 
+            <a href="{{ route('text.show', 10513). ($for_print ? '?for_print=1' : '') }}">2610/2</a>, 
+            <a href="{{ route('text.show', 10534). ($for_print ? '?for_print=1' : '') }}">2731/3</a>, 
             <a href="{{ route('text.show', 9238). ($for_print ? '?for_print=1' : '') }}">2929/9</a>, 
             3055/6-9, 
             <a href="{{ route('text.show', 9260). ($for_print ? '?for_print=1' : '') }}">3476/15-16</a></li>
@@ -361,8 +361,8 @@
             1595/4, 
             <a href="{{ route('text.show', 9237). ($for_print ? '?for_print=1' : '') }}">1596/8</a>, 
             <a href="{{ route('text.show', 9239). ($for_print ? '?for_print=1' : '') }}">2213/11</a>, 
-            2547/20, 
-            2731/3, 
+            <a href="{{ route('text.show', 10536). ($for_print ? '?for_print=1' : '') }}">2547/20</a>, 
+            <a href="{{ route('text.show', 10534). ($for_print ? '?for_print=1' : '') }}">2731/3</a>, 
             <a href="{{ route('text.show', 9239). ($for_print ? '?for_print=1' : '') }}">2927/15</a>, 
             <a href="{{ route('text.show', 9238). ($for_print ? '?for_print=1' : '') }}">2929/9</a>, 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a>, 
@@ -371,8 +371,8 @@
             <a href="{{ route('text.show', 9263). ($for_print ? '?for_print=1' : '') }}">1547/3</a>, 
             1701/1, 
             2219/23, 
-            2511/13-14, 
-            2547/20, 
+            <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a>, 
+            <a href="{{ route('text.show', 10536). ($for_print ? '?for_print=1' : '') }}">2547/20</a>, 
             <a href="{{ route('text.show', 9243). ($for_print ? '?for_print=1' : '') }}">2606/20</a>, 
             3055/6-9, 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a></li>
@@ -391,7 +391,7 @@
             2508/3, 
             <a href="{{ route('text.show', 9243). ($for_print ? '?for_print=1' : '') }}">2606/20</a>, 
             <a href="{{ route('text.show', 9246). ($for_print ? '?for_print=1' : '') }}">2648/17</a>, 
-            2731/3, 
+            <a href="{{ route('text.show', 10534). ($for_print ? '?for_print=1' : '') }}">2731/3</a>, 
             3055/5-9, 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a>, 
             3227/17-18, 
@@ -399,12 +399,12 @@
         <li>Тащит за хвост шкуру, на которой сидят слушающие 
             1595/4, 
             <a href="{{ route('text.show', 9242). ($for_print ? '?for_print=1' : '') }}">1702/17</a>, 
-            2547/20, 
+            <a href="{{ route('text.show', 10536). ($for_print ? '?for_print=1' : '') }}">2547/20</a>, 
             3227/17-18</li>
         <li>Бросает бревно 
             <a href="{{ route('text.show', 9235). ($for_print ? '?for_print=1' : '') }}">2219/25</a></li>
         <li>Топит людей, мстя за своего ребенка 
-            2511/13-14</li>
+            <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a></li>
         <li>Пинает человека холодным сапогом 
             <a href="{{ route('text.show', 9246). ($for_print ? '?for_print=1' : '') }}">2648/17</a>, 
             <a href="{{ route('text.show', 9247). ($for_print ? '?for_print=1' : '') }}">2648/25</a></li>
@@ -418,7 +418,7 @@
         <li>Плавает в озере, как медведь 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a></li>
         <li>Весной сидит на берегу, толкает лодку 
-            2511/13-14</li>
+            <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a></li>
         <li>Летом попадает в тоню 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a></li>
     </ol>
@@ -448,10 +448,10 @@
             1701/1, 
             <a href="{{ route('text.show', 9239). ($for_print ? '?for_print=1' : '') }}">2213/11</a>, 
             2219/23, 
-            2511/13-14, 
-            2547/20, 
+            <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a>, 
+            <a href="{{ route('text.show', 10536). ($for_print ? '?for_print=1' : '') }}">2547/20</a>, 
             <a href="{{ route('text.show', 9243). ($for_print ? '?for_print=1' : '') }}">2606/20</a>, 
-            2731/3, 
+            <a href="{{ route('text.show', 10534). ($for_print ? '?for_print=1' : '') }}">2731/3</a>, 
             <a href="{{ route('text.show', 9239). ($for_print ? '?for_print=1' : '') }}">2927/15</a>, 
             3227/17-18, 
             <a href="{{ route('text.show', 9253). ($for_print ? '?for_print=1' : '') }}">3350/11</a></li>
@@ -462,7 +462,7 @@
              <a href="{{ route('text.show', 9260). ($for_print ? '?for_print=1' : '') }}">3476/15-16</a></li>
         <li>У амбара 
             <a href="{{ route('text.show', 9263). ($for_print ? '?for_print=1' : '') }}">1547/3</a>, 
-            2511/13-14, 
+            <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a>, 
             <a href="{{ route('text.show', 9239). ($for_print ? '?for_print=1' : '') }}">2927/15</a></li>
         <li>Под окном риги, хлева, бани 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a></li>
@@ -472,22 +472,22 @@
             <a href="{{ route('text.show', 9263). ($for_print ? '?for_print=1' : '') }}">1547/3</a>, 
             1595/4</li>
         <li>У рога коровы 
-            2511/13-14</li>
+            <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a></li>
     </ol>
 
     <p><b>E.</b> Действия человека, который пошел слушать предсказания</p>
     <ol>
         <li>Собирает нечетное количество слушающих 
             2219/23, 
-            2610/2, 
+            <a href="{{ route('text.show', 10513). ($for_print ? '?for_print=1' : '') }}">2610/2</a>, 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a></li>
         <li>Обводит круг вокруг слушающих 
             1595/4, 
             1598/8, 
             <a href="{{ route('text.show', 9242). ($for_print ? '?for_print=1' : '') }}">1702/17</a>, 
             2219/23, 
-            2511/13-14, 
-            2547/20, 
+            <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a>, 
+            <a href="{{ route('text.show', 10536). ($for_print ? '?for_print=1' : '') }}">2547/20</a>, 
             <a href="{{ route('text.show', 9247). ($for_print ? '?for_print=1' : '') }}">2648/25</a>, 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a>, 
             3227/17-18, 
@@ -504,7 +504,7 @@
             1595/4, 
             <a href="{{ route('text.show', 9242). ($for_print ? '?for_print=1' : '') }}">1702/17</a>, 
             <a href="{{ route('text.show', 9236). ($for_print ? '?for_print=1' : '') }}">2547/1</a>, 
-            2547/20, 
+            <a href="{{ route('text.show', 10536). ($for_print ? '?for_print=1' : '') }}">2547/20</a>, 
             3227/17-18</li>
         <li>Садится на сани 
             1701/1, 
@@ -529,7 +529,7 @@
             2508/3, 
             <a href="{{ route('text.show', 9243). ($for_print ? '?for_print=1' : '') }}">2606/20</a>, 
             <a href="{{ route('text.show', 9246). ($for_print ? '?for_print=1' : '') }}">2648/17</a>, 
-            2731/3, 
+            <a href="{{ route('text.show', 10534). ($for_print ? '?for_print=1' : '') }}">2731/3</a>, 
             3055/5-9, 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a>, 
             3227/17-18, 
@@ -546,7 +546,7 @@
             <a href="{{ route('text.show', 9263). ($for_print ? '?for_print=1' : '') }}">1547/3</a>, 
             1701/1, 
             2219/23, 
-            2511/13-14, 
+            <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a>, 
             <a href="{{ route('text.show', 9243). ($for_print ? '?for_print=1' : '') }}">2606/20</a>, 
             3055/6-9, 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a></li>
@@ -581,7 +581,7 @@
         <li>Летом 
             <a href="{{ route('text.show', 9254). ($for_print ? '?for_print=1' : '') }}">3055/16-19</a></li>
         <li>Весной 
-            2511/13-14</li>
+            <a href="{{ route('text.show', 10518). ($for_print ? '?for_print=1' : '') }}">2511/13-14</a></li>
     </ol>
 
 <h4>III. Крещенская свинья (Vierissän siga)</h4>
