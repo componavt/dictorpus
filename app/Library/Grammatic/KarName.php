@@ -253,8 +253,16 @@ class KarName
         } else {
             $V = "[" . KarGram::vowelSet() . "]";
             $ps1 = preg_split("/\s*\/\s*/", $ps_list[0]);
-            $stem1 = $base . $ps1[0];
-            //dd($ps_list);            
+            $variants = preg_split('/\s*\\\\\s*/', $ps1[0]); // laš|ku [u\ku]: два варианта основы 1
+            //sort($variants);
+            $stem1 = $base . join('/' . $base, $variants);
+
+            if (strpos($ps1[0], '\\') !== false) { // два варианта основы 1, например u\ku
+                $stem1 = join('/', array_map(function ($p) use ($base) {
+                    return $base . $p;
+                }, preg_split('/\\\\/', $ps1[0])));
+            }
+
             if (isset($ps_list[1])) {
                 $stem6 = $base . $ps_list[1];
             } elseif (
@@ -858,7 +866,7 @@ class KarName
             case 56: // аккузатив, ед.ч. 
                 return self::accSg($stems[0], $stems[1]);
             case 3: // генитив, ед.ч. 
-                return $stems[1] ? $stems[1] . 'n' : '';
+                return Grammatic::joinMorfToBases($stems[1], 'n');
             case 4: // партитив, ед.ч. 
                 return $stems[3] ? ($dialect_id == 47 && preg_match("/^(.+)yä$/u", $stems[3], $regs) ? $regs[1] . 'iä' : $stems[3])  : '';
             case 10: // иллатив, ед.ч. 
@@ -879,8 +887,7 @@ class KarName
             return $stem0;
         }
 
-        $w[] =  $stem0;
-        $w[] =  $stem1 . 'n';
+        $w = array_merge([$stem0], explode(', ', Grammatic::addEndToMultiBase($stem1, 'n')));
         sort($w);
 
         return join(', ', $w);
@@ -897,7 +904,7 @@ class KarName
     {
         switch ($gramset_id) {
             case 5: // транслатив, ед.ч. 
-                return $stems[1] ? $stems[1] . KarGram::distrCons($stems[1], 'ksi') : '';
+                return self::addSgEndWithDistrCons($stems[1], 'ksi');
             case 14: // комитатив, ед.ч. 
                 return $stems[1] ? ($dialect_id == 47 ? $stems[1] . 'nke' : self::comPl($stems[4], $stems[5], $dialect_id)) : '';
             case 15: // пролатив, ед.ч. 
@@ -913,18 +920,32 @@ class KarName
             case 277: // эссив, ед.ч. 
                 return $stems[2] ? $stems[2] . 'n' . $a  : '';
             case 8: // инессив, ед.ч. 
-                return $stems[1] ? $stems[1] . KarGram::distrCons($stems[1], 'ss') . $a : '';
+                return self::addSgEndWithDistrCons($stems[1], 'ss', $a);
             case 9: // элатив, ед.ч. 
-                return $stems[1] ? $stems[1] . KarGram::distrCons($stems[1], 'st') . $a : '';
+                return self::addSgEndWithDistrCons($stems[1], 'st', $a);
             case 278: // адессив-аллатив, ед.ч. 
-                return $stems[1] ? $stems[1] . 'll' . $a : '';
+                return Grammatic::addEndToMultiBase($stems[1], 'll' . $a);
             case 12: // аблатив, ед.ч. 
-                return $stems[1] ? $stems[1] . 'l' . ($dialect_id == 47 ? 'd' : 't') . $a : '';
+                return Grammatic::addEndToMultiBase($stems[1], 'l' . ($dialect_id == 47 ? 'd' : 't') . $a);
             case 6: // абессив, ед.ч. 
-                return $stems[1] ? $stems[1] . 'tt' . $a : '';
+                return Grammatic::addEndToMultiBase($stems[1], 'tt' . $a);
             case 17: // апроксиматив, ед.ч. 
                 return $dialect_id == 47 && $stems[1] ? $stems[1] . 'll' . KarGram::garmVowel($stems[10], 'uo') : '';
         }
+    }
+
+    private static function addSgEndWithDistrCons($bases, $ending, $vowel = '')
+    {
+        if (!$bases) {
+            return '';
+        }
+        $forms = [];
+        foreach (explode('/', $bases) as $base) {
+            $base = trim($base);
+            $forms[] = $base . KarGram::distrCons($base, $ending) . $vowel;
+        }
+        sort($forms, SORT_STRING);
+        return join(', ', $forms);
     }
 
     public static function wordformByStemsPl($stems, $gramset_id, $dialect_id)
@@ -1170,12 +1191,29 @@ class KarName
         return [];
     }
 
-    public static function templateFromWordforms($wordforms, $lang_id = 4, $number)
+    public static function templateFromWordforms($wordforms, $lang_id, $number)
     {
         if ($lang_id == 5) { // livvic
             return KarNameOlo::templateFromWordforms($wordforms, $number);
         } elseif ($lang_id == 6) {
             return KarNameLud::templateFromWordforms($wordforms); // , $number
+        }
+
+        if ($lang_id == 4 && strpos($wordforms[3] ?? '', '/') !== false) {
+            $gen = [];
+            foreach (explode('/', $wordforms[3]) as $form) {
+                if (!preg_match('/^-?(.*)n$/u', trim($form), $regs)) {
+                    $gen = [];
+                    break;
+                }
+                $gen[] = $regs[1];
+            }
+            if (
+                $gen && preg_match('/^-?(.*)h$/u', $wordforms[10] ?? '', $regs)
+                && in_array($regs[1], $gen, true)
+            ) {
+                return ' [' . implode('\\', $gen) . ']';
+            }
         }
 
         foreach ($wordforms as $gramset_id => $wordform) {
@@ -1190,7 +1228,6 @@ class KarName
         } else {
             return null;
         }
-        //dd($wordforms);        
 
         if ($wordforms[10] == 'h') {
             $wordforms[10] = '';

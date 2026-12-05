@@ -1255,4 +1255,123 @@ class KarNameTest extends TestCase
             ]
         );
     }
+
+    public function testStemsAndFormsFromMiniTemplateLasku()
+    {
+        $lang_id = 4;
+        $pos_id = 5;
+        $dialect_id = 46;
+        [$stems, $name_num] = KarName::stemsFromTemplate(
+            'laš|ku [u\ku]',
+            $lang_id,
+            $pos_id,
+            null,
+            $dialect_id
+        );
+
+        $this->assertSame(
+            ['lašu/lašku', 'lašku', 'laškuo', 'laškuloi', 'laškuloi', 'lašku'],
+            [$stems[1], $stems[2], $stems[3], $stems[4], $stems[5], $stems[6]]
+        );
+
+        $expected = [
+            // Единственное число
+            1   => 'lašku',
+            56 => 'lašku, laškun, lašun',
+            3   => 'laškun, lašun',
+            4   => 'laškuo',
+            277 => 'laškuna',
+            5   => 'laškukši, lašukši',
+            8   => 'laškušša, lašušša',
+            9   => 'laškušta, lašušta',
+            10  => 'laškuh',
+            278 => 'laškulla, lašulla',
+            12  => 'laškulta, lašulta',
+            6   => 'laškutta, lašutta',
+
+            // Множественное число
+            2   => 'laškut, lašut',
+            24  => 'laškujen',
+            22  => 'laškuja',
+            279 => 'laškuloina',
+            59  => 'laškuloiksi',
+            23  => 'laškuloissa',
+            60  => 'laškuloista',
+            61  => 'laškuloih',
+            280 => 'laškuloilla',
+            62  => 'laškuloilta',
+            64  => 'laškuloitta',
+            65  => 'laškuloineh',
+            281 => 'laškuloin',
+        ];
+
+        foreach ($expected as $gramset_id => $form) {
+            $this->assertSame(
+                $form,
+                KarName::wordformByStems($stems, $gramset_id, 4, 46, $name_num),
+                'gramset_id=' . $gramset_id
+            );
+        }
+    }
+
+    public function testStemsFromMiniTemplateLaskuTwoVariants()
+    {
+        $result = KarName::stemsFromTemplate('laš|ku [u\ku]', 4, 5, '', 46);
+
+        $expected = [
+            [0 => 'lašku', 1 => 'lašu/lašku', 2 => 'lašku', 3 => 'laškuo', 4 => 'laškuloi', 5 => 'laškuloi', 6 => 'lašku', 10 => true],
+            '',
+            'laš',
+            'ku'
+        ];
+        $this->assertEquals($expected, $result);
+    }
+
+    public function testSgConsonantDistributionForEachStemVariant()
+    {
+        $stems = [1 => 'ranna/ranni', 10 => true];
+        $expected = [
+            5 => 'rannakši, ranniksi',
+            8 => 'rannašša, rannissa',
+            9 => 'rannašta, rannista',
+        ];
+
+        foreach ($expected as $gramset_id => $form) {
+            $this->assertSame(
+                $form,
+                KarName::wordformByStems($stems, $gramset_id, 4, 46),
+                'gramset_id=' . $gramset_id
+            );
+        }
+    }
+
+    public function testMiniTemplateFromWordformsLaskuTwoVariants()
+    {
+        $lang_id = 4;
+        $pos_id = 5;
+        $dialect_id = 46;
+        $suffix = KarName::templateFromWordforms(
+            [3 => '-kun/-un', 10 => '-kuh', 4 => '-kuo'],
+            $lang_id,
+            null
+        );
+
+        $this->assertSame(' [ku\u]', $suffix);
+
+        [$stems, $name_num] = KarName::stemsFromTemplate(
+            'laš|ku' . $suffix,
+            $lang_id,
+            $pos_id,
+            null,
+            $dialect_id
+        );
+
+        foreach ([3 => 'laškun, lašun', 4 => 'laškuo', 10 => 'laškuh'] as $id => $form) {
+            $this->assertSame(
+                $form,
+                KarName::wordformByStems($stems, $id, $lang_id, $dialect_id, $name_num),
+                'gramset_id=' . $id
+            );
+        }
+    }
 }

@@ -8,6 +8,8 @@ function validateLemma(lemma) {
         pattern = /^[a-z\|\-\?\s\,\;\(\)\.]+$/i;
     } else if (lang_id == 2) { // Russian
         pattern = /^[а-я\|\-\?\s\,\;\(\)\.]+$/i;
+    } else if (lang_id == 4) { // Proper Karelian
+        pattern = /^[a-zäöüčšž’\|\-\?\s\,\;\(\)\}\{\:\.\/\[\]\\]+$/i;
     }
     if (lemma.search(pattern) === -1) {
         return { error: 'В поле содержатся недопустимые символы' };
