@@ -164,8 +164,8 @@
             <a href="{{ route('text.show', 9287). ($for_print ? '?for_print=1' : '') }}">3370/3</a>, 
             <a href="{{ route('text.show', 9288). ($for_print ? '?for_print=1' : '') }}">3431/32</a>, 
             <a href="{{ route('text.show', 9271). ($for_print ? '?for_print=1' : '') }}">3459/17</a>, 
-            3464/7, 
-            3464/47</li>
+            <a href="{{ route('text.show', 10685). ($for_print ? '?for_print=1' : '') }}">3463/7-12</a>, 
+            <a href="{{ route('text.show', 10698). ($for_print ? '?for_print=1' : '') }}">3464/45-47</a></li>
         <li>Таскает на коровьей шкуре 
             <a href="{{ route('text.show', 9319). ($for_print ? '?for_print=1' : '') }}">3067/27-30</a></li>
         <li>Убивает парня в риге 
@@ -201,7 +201,7 @@
             <a href="{{ route('text.show', 9289). ($for_print ? '?for_print=1' : '') }}">3433/52-53</a>, 
             <a href="{{ route('text.show', 9271). ($for_print ? '?for_print=1' : '') }}">3459/17</a>, 
             <a href="{{ route('text.show', 9320). ($for_print ? '?for_print=1' : '') }}">3463/27-35</a>, 
-            3464/7</li>
+            <a href="{{ route('text.show', 10685). ($for_print ? '?for_print=1' : '') }}">3463/7-12</a></li>
         <li>Образование колхозов 
             701/5</li>
         <li>Хороший урожай 
@@ -211,7 +211,7 @@
         <li>Тюрьма 
             2650/6</li>
         <li>Война 
-            3464/47</li>
+            <a href="{{ route('text.show', 10698). ($for_print ? '?for_print=1' : '') }}">3464/45-47</a></li>
     </ol>
 
     <p><b>F.</b> Действия человека перед встречей и проводами Сюндю</p>
@@ -225,7 +225,7 @@
             <a href="{{ route('text.show', 9290). ($for_print ? '?for_print=1' : '') }}">3450/2</a>, 
             <a href="{{ route('text.show', 9271). ($for_print ? '?for_print=1' : '') }}">3459/17</a>, 
             <a href="{{ route('text.show', 9320). ($for_print ? '?for_print=1' : '') }}">3463/27-35</a>, 
-            3464/7, 
+            <a href="{{ route('text.show', 10685). ($for_print ? '?for_print=1' : '') }}">3463/7-12</a>, 
             <a href="{{ route('text.show', 9292). ($for_print ? '?for_print=1' : '') }}">3464/31</a></li>
         <li>Пекут хлебец Сюндю 
             <a href="{{ route('text.show', 9290). ($for_print ? '?for_print=1' : '') }}">3450/2</a>, 
@@ -271,7 +271,7 @@
             <a href="{{ route('text.show', 9288). ($for_print ? '?for_print=1' : '') }}">3431/32</a>, 
             <a href="{{ route('text.show', 9307). ($for_print ? '?for_print=1' : '') }}">3458/17</a>, 
             <a href="{{ route('text.show', 9271). ($for_print ? '?for_print=1' : '') }}">3459/17</a>, 
-            3464/7</li>
+            <a href="{{ route('text.show', 10685). ($for_print ? '?for_print=1' : '') }}">3463/7-12</a></li>
     </ol>
 
     <p><b>H.</b> Действия человека, когда Сюндю погонится следом</p>
@@ -306,14 +306,14 @@
             <a href="{{ route('text.show', 9289). ($for_print ? '?for_print=1' : '') }}">3433/52-53</a>, 
             <a href="{{ route('text.show', 9307). ($for_print ? '?for_print=1' : '') }}">3458/17</a>, 
             <a href="{{ route('text.show', 9320). ($for_print ? '?for_print=1' : '') }}">3463/27-35</a>, 
-            3464/7, 
+            <a href="{{ route('text.show', 10685). ($for_print ? '?for_print=1' : '') }}">3463/7-12</a>, 
             <a href="{{ route('text.show', 9292). ($for_print ? '?for_print=1' : '') }}">3464/31</a></li>
         <li>Мыть полы 
             <a href="{{ route('text.show', 9295). ($for_print ? '?for_print=1' : '') }}">2939/15</a>, 
             <a href="{{ route('text.show', 9288). ($for_print ? '?for_print=1' : '') }}">3431/32</a>, 
             <a href="{{ route('text.show', 9271). ($for_print ? '?for_print=1' : '') }}">3459/17</a>, 
             <a href="{{ route('text.show', 9320). ($for_print ? '?for_print=1' : '') }}">3463/27-35</a>, 
-            3464/7</li>
+            <a href="{{ route('text.show', 10685). ($for_print ? '?for_print=1' : '') }}">3463/7-12</a></li>
         <li>Выливать грязную воду на улицу 
             <a href="{{ route('text.show', 9295). ($for_print ? '?for_print=1' : '') }}">2939/15</a>, 
             <a href="{{ route('text.show', 9319). ($for_print ? '?for_print=1' : '') }}">3067/27-30</a></li>
